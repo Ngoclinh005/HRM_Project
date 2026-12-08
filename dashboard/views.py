@@ -18,7 +18,9 @@ from django.core.exceptions import ValidationError
 from django.contrib import messages
 from django.utils import timezone
 from django.utils.dateparse import parse_date
+import logging
 
+logger = logging.getLogger(__name__)
 def login_view(request):
     if request.user.is_authenticated:
         return redirect('dashboard_home')
