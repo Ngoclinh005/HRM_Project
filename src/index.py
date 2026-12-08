@@ -83,6 +83,9 @@ os.environ.setdefault(
 )
 
 application = get_wsgi_application()
+from argon2 import PasswordHasher
+
+print("Argon2 import OK")
 
 
 class Default(WorkerEntrypoint):
