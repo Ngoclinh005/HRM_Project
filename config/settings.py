@@ -63,6 +63,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -94,12 +95,31 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+# ================= DATABASE =================
+
+if worker_env is not None:
+
+    # Database trên Cloudflare Workers
+
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django_cf.db.backends.d1',
+            'CLOUDFLARE_BINDING': 'DB',
+        }
     }
-}
+
+else:
+
+    # Database trên máy tính
+
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / os.environ.get(
+                'DJANGO_DB_NAME', 'db.sqlite3'
+            ),
+        }
+    }
 
 
 # Password validation
@@ -149,3 +169,21 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+# ================= CẤU HÌNH HTTPS =================
+
+worker_origins = getattr(
+    worker_env,
+    "DJANGO_CSRF_TRUSTED_ORIGINS",
+    None
+)
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in str(
+        worker_origins or os.environ.get(
+            "DJANGO_CSRF_TRUSTED_ORIGINS", ""
+        )
+    ).split(",")
+    if origin.strip()
+]

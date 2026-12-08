@@ -1,0 +1,25 @@
+
+{
+    "name": "nexhrm",
+    "main": "src/index.py",
+    "compatibility_date": "2026-12-08",
+    "compatibility_flags": [
+        "python_workers"
+    ],
+    "workers_dev": true,
+    "vars": {
+    "DJANGO_DEBUG": "False",
+    "DJANGO_ALLOWED_HOSTS": "nexhrm.phamlinh16052005.workers.dev",
+    "DJANGO_CSRF_TRUSTED_ORIGINS": "https://nexhrm.phamlinh16052005.workers.dev"
+    },
+    "d1_databases": [
+        {
+            "binding": "DB",
+            "database_name": "hrm-database",
+            "database_id": "33b76b14-3d40-4679-9f7a-003a3808c112"
+        }
+    ],
+    "assets": {
+        "directory": "./public"
+    }
+}

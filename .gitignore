@@ -26,3 +26,13 @@ staticfiles/
 # OS
 .DS_Store
 Thumbs.db
+*.sqlite3
+# Cloudflare Workers
+.wrangler/
+.dev.vars
+.dev.vars.*
+# Cloudflare deployment
+public/
+python_modules/
+.secrets.env
+d1_init.sql
