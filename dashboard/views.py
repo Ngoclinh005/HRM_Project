@@ -29,16 +29,28 @@ def login_view(request):
         username = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
 
-        user = authenticate(request, username=username, password=password)
+        try:
+            user = authenticate(
+                request,
+                username=username,
+                password=password
+            )
 
-        if user is not None:
-            login(request, user)
-            return redirect('dashboard_home')
-        else:
+            if user is not None:
+                login(request, user)
+                return redirect('dashboard_home')
+
             error = 'Tên đăng nhập hoặc mật khẩu không đúng!'
 
-    return render(request, 'dashboard/login.html', {'error': error})
+        except Exception:
+            logger.exception("NexHrm login failed")
+            raise
 
+    return render(
+        request,
+        'dashboard/login.html',
+        {'error': error}
+    )
 
 
 @login_required(login_url='login')
