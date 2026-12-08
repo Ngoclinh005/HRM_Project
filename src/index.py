@@ -83,14 +83,37 @@ os.environ.setdefault(
 )
 
 application = get_wsgi_application()
-from argon2 import PasswordHasher
-
-print("Argon2 import OK")
-
 
 class Default(WorkerEntrypoint):
 
     async def fetch(self, request):
+
+        if request.url.endswith("/argon2-test/"):
+            from workers import Response
+
+            try:
+                from argon2 import PasswordHasher
+                ph = PasswordHasher(
+                    time_cost=2,
+                    memory_cost=19456,
+                    parallelism=1
+                )
+
+                hashed = ph.hash("test-only")
+                result = ph.verify(hashed, "test-only")
+
+                return Response(
+                    "Argon2 verification: " + str(result)
+                )
+
+            except Exception:
+                import logging
+                logging.exception("Argon2 test failed")
+
+                return Response(
+                    "Argon2 test failed",
+                    status=500
+                )
 
         return await wsgi.fetch(
             application,
