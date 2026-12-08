@@ -1,0 +1,464 @@
+
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Bản tin nội bộ | NexHrm{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'dashboard/css/news.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- ================= TIÊU ĐỀ TRANG ================= -->
+
+<div class="page-heading">
+
+    <div>
+        <div class="breadcrumb">NEXHRM / TỔNG QUAN</div>
+
+        <h1>Bản tin nội bộ</h1>
+
+        <p>Cập nhật tin tức, thông báo và sự kiện của công ty.</p>
+    </div>
+
+    <button type="button"
+            class="btn btn-primary"
+            id="openNewsModal">
+
+        <i data-lucide="plus"></i>
+        Tạo bản tin
+
+    </button>
+
+</div>
+
+
+<!-- ================= THỐNG KÊ BẢN TIN ================= -->
+
+<section class="news-stats">
+
+    <div class="news-stat-card">
+
+        <div class="news-stat-icon blue">
+            <i data-lucide="newspaper"></i>
+        </div>
+
+        <div class="news-stat-info">
+            <span>Tổng bản tin</span>
+            <strong>{{ total_news }}</strong>
+            <small>Tất cả bài viết nội bộ</small>
+        </div>
+
+    </div>
+
+    <div class="news-stat-card">
+
+        <div class="news-stat-icon orange">
+            <i data-lucide="megaphone"></i>
+        </div>
+
+        <div class="news-stat-info">
+            <span>Thông báo</span>
+            <strong>{{ announcement_count }}</strong>
+            <small>Thông báo của công ty</small>
+        </div>
+
+    </div>
+
+    <div class="news-stat-card">
+
+        <div class="news-stat-icon green">
+            <i data-lucide="calendar-days"></i>
+        </div>
+
+        <div class="news-stat-info">
+            <span>Sự kiện</span>
+            <strong>{{ event_count }}</strong>
+            <small>Hoạt động nội bộ</small>
+        </div>
+
+    </div>
+
+    <div class="news-stat-card">
+
+        <div class="news-stat-icon purple">
+            <i data-lucide="pin"></i>
+        </div>
+
+        <div class="news-stat-info">
+            <span>Đã ghim</span>
+            <strong>{{ pinned_count }}</strong>
+            <small>Bản tin quan trọng</small>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= BẢN TIN QUAN TRỌNG ================= -->
+
+<section class="panel pinned-news-panel">
+
+    <div class="news-panel-header">
+
+        <div>
+            <h3>
+                <i data-lucide="pin"></i>
+                Bản tin quan trọng
+            </h3>
+
+            <p>Những thông báo cần được ưu tiên theo dõi.</p>
+        </div>
+
+    </div>
+
+    <div class="pinned-news-empty">
+
+        <i data-lucide="pin-off"></i>
+
+        <span>Chưa có bản tin được ghim.</span>
+
+    </div>
+
+</section>
+
+
+<!-- ================= DANH SÁCH BẢN TIN ================= -->
+
+<section class="panel news-list-panel">
+
+    <div class="news-list-header">
+
+        <div class="news-list-title">
+
+            <h3>Danh sách bản tin</h3>
+
+            <p id="newsResultCount">
+                {{ total_news }} bản tin
+            </p>
+
+        </div>
+
+        <div class="news-toolbar">
+
+            <!-- DANH MỤC -->
+
+            <select id="newsCategoryFilter"
+                    class="news-filter"
+                    aria-label="Lọc danh mục">
+
+                <option value="">Danh mục</option>
+                <option value="announcement">Thông báo</option>
+                <option value="news">Tin tức</option>
+                <option value="event">Sự kiện</option>
+                <option value="policy">Chính sách</option>
+
+            </select>
+
+
+            <!-- SẮP XẾP -->
+
+            <select id="newsSortFilter"
+                    class="news-filter"
+                    aria-label="Sắp xếp bản tin">
+
+                <option value="newest">Mới nhất</option>
+                <option value="oldest">Cũ nhất</option>
+
+            </select>
+
+
+            <!-- TÌM KIẾM -->
+
+            <div class="news-search">
+
+                <i data-lucide="search"></i>
+
+                <input type="search"
+                       id="newsSearchInput"
+                       placeholder="Tìm kiếm bản tin..."
+                       aria-label="Tìm kiếm bản tin"
+                       autocomplete="off">
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- TRẠNG THÁI TRỐNG -->
+
+    <div class="news-empty" id="newsEmptyState">
+
+        <div class="news-empty-icon">
+            <i data-lucide="newspaper"></i>
+        </div>
+
+        <h3>Chưa có bản tin nào</h3>
+
+        <p>
+            Các thông báo, tin tức và sự kiện nội bộ
+            sẽ được hiển thị tại đây.
+        </p>
+
+        <button type="button"
+                class="btn btn-primary"
+                id="createFirstNews">
+
+            <i data-lucide="plus"></i>
+            Tạo bản tin đầu tiên
+
+        </button>
+
+    </div>
+
+    <div class="news-grid" id="newsGrid"></div>
+
+</section>
+
+{% endblock %}
+
+
+{% block modals %}
+
+<!-- ================= POPUP TẠO BẢN TIN ================= -->
+
+<div class="news-modal-overlay"
+     id="newsModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="newsModalTitle"
+     hidden>
+
+    <div class="news-modal">
+
+        <!-- HEADER -->
+
+        <div class="news-modal-header">
+
+            <div>
+
+                <div class="news-modal-eyebrow">
+                    BẢN TIN NỘI BỘ
+                </div>
+
+                <h2 id="newsModalTitle">
+                    Tạo bản tin mới
+                </h2>
+
+                <p>Chia sẻ thông tin đến nhân viên trong công ty.</p>
+
+            </div>
+
+            <button type="button"
+                    class="news-modal-close"
+                    id="closeNewsModal"
+                    aria-label="Đóng popup">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+
+        <!-- BODY -->
+
+        <div class="news-modal-body">
+
+            <form id="newsForm">
+
+                <div class="news-form-grid">
+
+                    <!-- TIÊU ĐỀ -->
+
+                    <div class="news-form-group full-width">
+
+                        <label for="newsTitle">
+                            Tiêu đề bản tin
+                            <span class="required">*</span>
+                        </label>
+
+                        <input type="text"
+                               id="newsTitle"
+                               name="title"
+                               maxlength="200"
+                               placeholder="Nhập tiêu đề bản tin"
+                               required>
+
+                    </div>
+
+
+                    <!-- DANH MỤC -->
+
+                    <div class="news-form-group">
+
+                        <label for="newsCategory">
+                            Danh mục
+                            <span class="required">*</span>
+                        </label>
+
+                        <select id="newsCategory"
+                                name="category"
+                                required>
+
+                            <option value="">Chọn danh mục</option>
+                            <option value="announcement">Thông báo</option>
+                            <option value="news">Tin tức</option>
+                            <option value="event">Sự kiện</option>
+                            <option value="policy">Chính sách</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- ĐỐI TƯỢNG -->
+
+                    <div class="news-form-group">
+
+                        <label for="newsAudience">
+                            Đối tượng nhận
+                        </label>
+
+                        <select id="newsAudience"
+                                name="audience">
+
+                            <option value="all">Toàn công ty</option>
+                            <option value="hr">Nhân sự</option>
+                            <option value="technical">Kỹ thuật</option>
+                            <option value="business">Kinh doanh</option>
+                            <option value="accounting">Kế toán</option>
+                            <option value="operation">Vận hành</option>
+                            <option value="marketing">Marketing</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- NỘI DUNG -->
+
+                    <div class="news-form-group full-width">
+
+                        <label for="newsContent">
+                            Nội dung bản tin
+                            <span class="required">*</span>
+                        </label>
+
+                        <textarea id="newsContent"
+                                  name="content"
+                                  rows="7"
+                                  placeholder="Nhập nội dung bản tin..."
+                                  required></textarea>
+
+                    </div>
+
+
+                    <!-- FILE ĐÍNH KÈM -->
+
+                    <div class="news-form-group full-width">
+
+                        <label>File đính kèm</label>
+
+                        <label class="news-upload-area"
+                               for="newsAttachment">
+
+                            <i data-lucide="cloud-upload"></i>
+
+                            <strong>Chọn file đính kèm</strong>
+
+                            <span>
+                                Hình ảnh, PDF hoặc tài liệu
+                            </span>
+
+                            <input type="file"
+                                   id="newsAttachment"
+                                   name="attachment"
+                                   accept="image/*,.pdf,.doc,.docx,.xlsx"
+                                   hidden>
+
+                        </label>
+
+                        <span id="newsFileName"></span>
+
+                    </div>
+
+
+                    <!-- GHIM BẢN TIN -->
+
+                    <div class="news-pin-group full-width">
+
+                        <div class="news-pin-icon">
+                            <i data-lucide="pin"></i>
+                        </div>
+
+                        <div class="news-pin-info">
+
+                            <strong>Ghim bản tin quan trọng</strong>
+
+                            <p>Ưu tiên hiển thị bản tin ở đầu trang.</p>
+
+                        </div>
+
+                        <label class="news-switch">
+
+                            <input type="checkbox"
+                                   id="newsPinned"
+                                   name="is_pinned"
+                                   aria-label="Ghim bản tin">
+
+                            <span class="news-switch-slider"></span>
+
+                        </label>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- FOOTER -->
+
+        <div class="news-modal-footer">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    id="cancelNewsModal">
+
+                <i data-lucide="x"></i>
+                Đóng
+
+            </button>
+
+            <button type="submit"
+                    form="newsForm"
+                    class="btn btn-primary"
+                    id="publishNewsButton"
+                    disabled>
+
+                <i data-lucide="send"></i>
+                Đăng bản tin
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script src="{% static 'dashboard/js/news.js' %}"></script>
+
+{% endblock %}

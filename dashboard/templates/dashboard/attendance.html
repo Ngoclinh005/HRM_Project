@@ -1,0 +1,1335 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Điểm danh | NexHrm{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<link rel="stylesheet" href="{% static 'dashboard/css/attendance.css' %}">
+
+{% endblock %}
+{% block content %}
+<!-- ================= TIÊU ĐỀ TRANG ================= -->
+
+<div class="page-heading">
+
+    <div>
+
+        <div class="breadcrumb">NEXHRM / CHẤM CÔNG</div>
+
+        <h1>Điểm danh thời gian thực</h1>
+
+        <p class="attendance-update-info">
+
+            <span class="attendance-live-dot"></span>
+
+            Cập nhật lúc
+            <span id="attendanceUpdatedAt">
+                {{ updated_at|date:"H:i" }}
+            </span>
+
+            · Chế độ xem thử
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- ================= THANH CÔNG CỤ ================= -->
+
+<div class="attendance-header-actions">
+
+    <button type="button" class="btn btn-secondary" id="openManualAttendance">
+
+        <i data-lucide="square-pen"></i>
+        Chấm công hộ
+
+    </button>
+
+    <button type="button" class="btn btn-secondary" id="openAttendanceQR">
+
+        <i data-lucide="qr-code"></i>
+        Mã QR tại cửa
+
+    </button>
+
+    <button type="button" class="btn btn-secondary" id="exportAttendance" disabled>
+
+        <i data-lucide="download"></i>
+        Xuất Excel
+
+    </button>
+
+    <button type="button" class="btn btn-primary" id="openAttendanceReminder">
+
+        <i data-lucide="bell"></i>
+        Gửi nhắc chấm công
+
+    </button>
+
+</div>
+
+
+<!-- ================= THỐNG KÊ ĐIỂM DANH ================= -->
+
+<section class="attendance-stats">
+
+    <button type="button" class="attendance-stat-card total active" data-status="all">
+
+        <div class="attendance-stat-icon">
+            <i data-lucide="users-round"></i>
+        </div>
+
+        <div class="attendance-stat-info">
+
+            <strong>{{ total_employees }}</strong>
+
+            <span>Tổng nhân sự</span>
+
+            <small>Trong phạm vi quản lý</small>
+
+        </div>
+
+    </button>
+
+
+    <button type="button" class="attendance-stat-card on-time" data-status="on-time">
+
+        <div class="attendance-stat-icon">
+            <i data-lucide="circle-check"></i>
+        </div>
+
+        <div class="attendance-stat-info">
+
+            <strong>{{ on_time_count }}</strong>
+
+            <span>Đúng giờ</span>
+
+            <small>Chấm công đúng quy định</small>
+
+        </div>
+
+    </button>
+
+
+    <button type="button" class="attendance-stat-card late" data-status="late">
+
+        <div class="attendance-stat-icon">
+            <i data-lucide="alarm-clock"></i>
+        </div>
+
+        <div class="attendance-stat-info">
+
+            <strong>{{ late_count }}</strong>
+
+            <span>Đi muộn</span>
+
+            <small>Vào ca sau giờ quy định</small>
+
+        </div>
+
+    </button>
+
+
+    <button type="button" class="attendance-stat-card not-checked" data-status="not-checked">
+
+        <div class="attendance-stat-icon">
+            <i data-lucide="clock"></i>
+        </div>
+
+        <div class="attendance-stat-info">
+
+            <strong>{{ not_checked_count }}</strong>
+
+            <span>Chưa chấm</span>
+
+            <small>Đến giờ chưa check-in</small>
+
+        </div>
+
+    </button>
+
+
+    <button type="button" class="attendance-stat-card no-shift" data-status="no-shift">
+
+        <div class="attendance-stat-icon">
+            <i data-lucide="calendar-off"></i>
+        </div>
+
+        <div class="attendance-stat-info">
+
+            <strong>{{ no_shift_count }}</strong>
+
+            <span>Không có ca</span>
+
+            <small>Chưa được phân ca</small>
+
+        </div>
+
+    </button>
+
+</section>
+
+
+<!-- ================= CA LÀM VIỆC HÔM NAY ================= -->
+
+<section class="panel attendance-shifts-panel">
+
+    <div class="attendance-panel-header">
+
+        <div>
+
+            <h3>Ca hôm nay</h3>
+
+            <p>
+                Chọn ca để xem danh sách điểm danh tương ứng.
+            </p>
+
+        </div>
+
+        <button type="button" class="attendance-policy-button" id="openAttendancePolicy">
+
+            <i data-lucide="settings"></i>
+            Quy định chấm công
+
+        </button>
+
+    </div>
+
+    <div class="attendance-shift-summary">
+
+        <span>
+            <i data-lucide="calendar-days"></i>
+
+            {{ today|date:"d/m/Y" }}
+        </span>
+
+        <span>
+            {{ scheduled_count }} nhân viên được phân ca
+        </span>
+
+    </div>
+
+    <div class="attendance-shifts-empty">
+
+        <div class="attendance-empty-icon">
+
+            <i data-lucide="calendar-clock"></i>
+
+        </div>
+
+        <h3>Chưa có dữ liệu phân ca hôm nay</h3>
+
+        <p>
+            Hệ thống chưa kết nối dữ liệu phân ca chính thức.
+        </p>
+
+        <a href="{% url 'shifts' %}" class="btn btn-primary">
+
+            <i data-lucide="calendar-days"></i>
+
+            Xếp ca hôm nay
+
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- ================= KHÔNG GIAN ĐIỂM DANH ================= -->
+
+<div class="attendance-workspace">
+
+
+    <!-- ================= DANH SÁCH NHÂN VIÊN ================= -->
+
+    <section class="panel attendance-list-panel">
+
+        <div class="attendance-list-heading">
+
+            <div>
+
+                <h3>Danh sách điểm danh</h3>
+
+                <p id="attendanceResultCount">
+                    {{ total_employees }} nhân viên
+                </p>
+
+            </div>
+
+            <button type="button" class="attendance-refresh-button" id="refreshAttendance" title="Làm mới danh sách"
+                aria-label="Làm mới danh sách">
+
+                <i data-lucide="refresh-cw"></i>
+
+            </button>
+
+        </div>
+
+
+        <!-- ================= BỘ LỌC ================= -->
+
+        <div class="attendance-toolbar">
+
+            <div class="attendance-status-filters">
+
+                <button type="button" class="attendance-filter-button active" data-filter="all">
+
+                    Tất cả ({{ total_employees }})
+
+                </button>
+
+                <button type="button" class="attendance-filter-button" data-filter="on-time">
+
+                    Đúng giờ ({{ on_time_count }})
+
+                </button>
+
+                <button type="button" class="attendance-filter-button" data-filter="late">
+
+                    Đi muộn ({{ late_count }})
+
+                </button>
+
+                <button type="button" class="attendance-filter-button" data-filter="not-checked">
+
+                    Chưa chấm ({{ not_checked_count }})
+
+                </button>
+
+                <button type="button" class="attendance-filter-button" data-filter="no-shift">
+
+                    Không có ca ({{ no_shift_count }})
+
+                </button>
+
+            </div>
+
+
+            <!-- TÌM KIẾM -->
+
+            <div class="attendance-search">
+
+                <i data-lucide="search"></i>
+
+                <input type="search" id="attendanceSearchInput" placeholder="Tìm tên, mã nhân viên..."
+                    aria-label="Tìm kiếm nhân viên" autocomplete="off">
+
+            </div>
+
+        </div>
+
+
+        <!-- ================= BẢNG ĐIỂM DANH ================= -->
+
+        <div class="attendance-table-wrapper">
+
+            <table class="attendance-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>NHÂN VIÊN</th>
+
+                        <th>CA</th>
+
+                        <th>VÀO / RA</th>
+
+                        <th>TRẠNG THÁI</th>
+
+                        <th>ĐI MUỘN</th>
+
+                        <th>THAO TÁC</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="attendanceTableBody">
+
+                    {% for employee in employees %}
+
+                    <tr class="attendance-employee-row" data-name="{{ employee.full_name }}"
+                        data-code="{{ employee.employee_code }}" data-status="no-shift">
+
+                        <td>
+
+                            <div class="attendance-employee-info">
+
+                                <div class="attendance-avatar">
+
+                                    {{ employee.full_name|first|upper }}
+
+                                </div>
+
+                                <div>
+
+                                    <strong>
+                                        {{ employee.full_name }}
+                                    </strong>
+
+                                    <small>
+                                        {{ employee.employee_code }}
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            <span class="attendance-muted">—</span>
+
+                        </td>
+
+                        <td>
+
+                            <div class="attendance-time">
+
+                                <div class="attendance-time-item check-in">
+
+                                    <i data-lucide="log-in"></i>
+
+                                    <span>Vào:</span>
+
+                                    <strong>--:--</strong>
+
+                                </div>
+
+                                <div class="attendance-time-item check-out">
+
+                                    <i data-lucide="log-out"></i>
+
+                                    <span>Ra:</span>
+
+                                    <strong>--:--</strong>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            <span class="attendance-status no-shift">
+
+                                <span class="attendance-status-dot"></span>
+
+                                Không có ca
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <span class="attendance-muted">—</span>
+
+                        </td>
+
+                        <td>
+
+                            <button type="button" class="attendance-manual-button" data-employee-id="{{ employee.id }}"
+                                data-employee-name="{{ employee.full_name }}">
+
+                                <i data-lucide="square-pen"></i>
+
+                                Chấm hộ
+
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="6">
+
+                            <div class="attendance-table-empty">
+
+                                <i data-lucide="users-round"></i>
+
+                                <strong>Chưa có nhân viên</strong>
+
+                                <p>
+                                    Thêm nhân viên để quản lý điểm danh.
+                                </p>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+
+                    <!-- KHÔNG CÓ KẾT QUẢ TÌM KIẾM -->
+
+                    <tr id="attendanceNoResults" hidden>
+
+                        <td colspan="6">
+
+                            <div class="attendance-table-empty">
+
+                                <i data-lucide="search-x"></i>
+
+                                <strong>
+                                    Không tìm thấy nhân viên phù hợp
+                                </strong>
+
+                                <p>
+                                    Hãy thử thay đổi từ khóa hoặc bộ lọc.
+                                </p>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="attendance-table-footer">
+
+            <span id="attendanceVisibleCount">
+                Hiển thị {{ total_employees }} nhân viên
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= KHU VỰC BÊN PHẢI ================= -->
+
+    <aside class="attendance-sidebar">
+
+
+        <!-- VỊ TRÍ CHẤM CÔNG -->
+
+        <section class="panel attendance-side-card">
+
+            <div class="attendance-side-icon blue">
+
+                <i data-lucide="map-pin"></i>
+
+            </div>
+
+            <h3>Vị trí chấm công</h3>
+
+            <div class="attendance-location-empty">
+
+                <i data-lucide="map-pin-off"></i>
+
+                <div>
+
+                    <strong>Chưa thiết lập vị trí</strong>
+
+                    <p>Thiết lập địa điểm và bán kính GPS.</p>
+
+                </div>
+
+            </div>
+
+            <button type="button" class="btn btn-secondary attendance-full-button" id="openAttendanceLocation">
+
+                <i data-lucide="settings"></i>
+
+                Thiết lập vị trí
+
+            </button>
+
+        </section>
+
+
+        <!-- CẢNH BÁO -->
+
+        <section class="panel attendance-side-card">
+
+            <div class="attendance-side-icon orange">
+
+                <i data-lucide="bell-ring"></i>
+
+            </div>
+
+            <h3>Cần chú ý</h3>
+
+            <div class="attendance-alert-list">
+
+                <p>Chưa có dữ liệu cảnh báo.</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- PHƯƠNG THỨC CHẤM CÔNG -->
+
+        <section class="panel attendance-side-card">
+
+            <div class="attendance-side-icon green">
+
+                <i data-lucide="shield-check"></i>
+
+            </div>
+
+            <h3>Phương thức chấm công</h3>
+
+            <div class="attendance-method">
+
+                <i data-lucide="map-pin"></i>
+
+                <span>Định vị GPS</span>
+
+                <small>Chưa kết nối</small>
+
+            </div>
+
+            <div class="attendance-method">
+
+                <i data-lucide="qr-code"></i>
+
+                <span>Mã QR</span>
+
+                <small>Chưa kết nối</small>
+
+            </div>
+
+            <div class="attendance-method">
+
+                <i data-lucide="laptop"></i>
+
+                <span>Làm việc từ xa</span>
+
+                <small>Chưa kết nối</small>
+
+            </div>
+
+        </section>
+
+    </aside>
+
+</div>
+
+{% endblock %}
+
+
+{% block modals %}
+
+
+<!-- ================= POPUP CHẤM CÔNG HỘ ================= -->
+
+<div class="attendance-modal-overlay" id="manualAttendanceModal" role="dialog" aria-modal="true"
+    aria-labelledby="manualAttendanceTitle" hidden>
+
+    <div class="attendance-modal">
+
+        <div class="attendance-modal-header">
+
+            <div>
+
+                <div class="attendance-modal-eyebrow">
+                    QUẢN LÝ CHẤM CÔNG
+                </div>
+
+                <h2 id="manualAttendanceTitle">
+                    Chấm công hộ
+                </h2>
+
+                <p>
+                    Ghi nhận chấm công thay cho nhân viên.
+                </p>
+
+            </div>
+
+            <button type="button" class="attendance-modal-close" data-close-modal="manualAttendanceModal"
+                aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <div class="attendance-modal-body">
+
+            <form id="manualAttendanceForm">
+
+                <div class="attendance-form-grid">
+
+                    <div class="attendance-form-group full-width">
+
+                        <label for="manualEmployeeTrigger">
+                            Nhân viên <span class="required">*</span>
+                        </label>
+
+
+                        <div class="manual-employee-picker" id="manualEmployeePicker">
+
+                            <!-- GIỮ SELECT ĐỂ TƯƠNG THÍCH BACKEND -->
+
+                            <select id="manualEmployee" name="employee" hidden>
+
+                                <option value="">Chọn nhân viên</option>
+
+                                {% for employee in employees %}
+
+                                <option value="{{ employee.id }}">
+                                    {{ employee.full_name }} - {{ employee.employee_code }}
+                                </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                            <!-- NÚT MỞ DROPDOWN -->
+
+                            <button type="button" class="manual-employee-trigger" id="manualEmployeeTrigger"
+                                aria-expanded="false" aria-controls="manualEmployeeDropdown">
+
+                                <span id="manualEmployeeLabel">
+                                    Chọn nhân viên
+                                </span>
+
+                                <i data-lucide="chevron-down"></i>
+
+                            </button>
+
+                            <!-- DANH SÁCH NHÂN VIÊN -->
+
+                            <div class="manual-employee-dropdown" id="manualEmployeeDropdown" hidden>
+
+                                <div class="manual-employee-search">
+
+                                    <i data-lucide="search"></i>
+
+                                    <input type="search" id="manualEmployeeSearch"
+                                        placeholder="Tìm tên hoặc mã nhân viên..." aria-label="Tìm kiếm nhân viên"
+                                        autocomplete="off">
+
+                                </div>
+
+                                <div class="manual-employee-options">
+
+                                    {% for employee in employees %}
+
+                                    <button type="button" class="manual-employee-option" data-id="{{ employee.id }}"
+                                        data-name="{{ employee.full_name }}" data-code="{{ employee.employee_code }}">
+
+                                        <span class="manual-option-avatar">
+
+                                            <i data-lucide="user-round"></i>
+
+                                        </span>
+
+                                        <span class="manual-option-info">
+
+                                            <strong>{{ employee.full_name }}</strong>
+
+                                            <small>{{ employee.employee_code }}</small>
+
+                                        </span>
+
+                                        <i data-lucide="check" class="manual-option-check"></i>
+
+                                    </button>
+
+                                    {% endfor %}
+
+                                    <p id="manualEmployeeEmpty" hidden>
+                                        Không tìm thấy nhân viên phù hợp.
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                    </div>
+
+                    <div class="attendance-form-group">
+
+                        <label for="manualDate">
+                            Ngày chấm công
+                        </label>
+
+                        <input type="date" id="manualDate" name="date" value="{{ today|date:'Y-m-d' }}" required>
+
+                    </div>
+
+                    <div class="attendance-form-group">
+
+                        <label for="manualType">
+                            Loại chấm công
+                        </label>
+
+                        <select id="manualType" name="type">
+
+                            <option value="check-in">Vào ca (Check-in)</option>
+
+                            <option value="check-out">Ra ca (Check-out)</option>
+
+                            <option value="both">Cả vào và ra ca</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="attendance-form-group" id="manualCheckInGroup">
+
+                        <label for="manualCheckIn">
+                            Giờ vào ca
+                        </label>
+
+                        <input type="time" id="manualCheckIn" name="check_in">
+
+                    </div>
+
+                    <div class="attendance-form-group" id="manualCheckOutGroup" hidden>
+
+                        <label for="manualCheckOut">
+                            Giờ ra ca
+                        </label>
+
+                        <input type="time" id="manualCheckOut" name="check_out">
+
+                    </div>
+
+                    <div class="attendance-form-group full-width">
+
+                        <label for="manualReason">
+
+                            Lý do chấm công hộ
+
+                            <span class="required">*</span>
+
+                        </label>
+
+                        <textarea id="manualReason" name="reason" rows="4" placeholder="Nhập lý do chấm công hộ..."
+                            required></textarea>
+
+                    </div>
+
+                </div>
+
+                <div class="attendance-form-notice">
+
+                    <i data-lucide="info"></i>
+
+                    <p>
+                        Thao tác chấm công hộ cần được phân quyền
+                        và lưu lại trong nhật ký hệ thống.
+                    </p>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <div class="attendance-modal-footer">
+
+            <button type="button" class="btn btn-secondary" data-close-modal="manualAttendanceModal">
+
+                Đóng
+
+            </button>
+
+            <button type="submit" form="manualAttendanceForm" class="btn btn-primary" disabled>
+
+                <i data-lucide="check"></i>
+
+                Xác nhận chấm công
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= POPUP MÃ QR ================= -->
+
+<div class="attendance-modal-overlay" id="attendanceQRModal" role="dialog" aria-modal="true"
+    aria-labelledby="attendanceQRTitle" hidden>
+
+    <div class="attendance-modal attendance-modal-small">
+
+        <div class="attendance-modal-header">
+
+            <div>
+
+                <div class="attendance-modal-eyebrow">
+                    CHẤM CÔNG QR
+                </div>
+
+                <h2 id="attendanceQRTitle">
+                    Mã QR tại cửa
+                </h2>
+
+                <p>Quản lý mã QR tại điểm chấm công.</p>
+
+            </div>
+
+            <button type="button" class="attendance-modal-close" data-close-modal="attendanceQRModal" aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <div class="attendance-modal-body">
+
+            <div class="attendance-qr-content">
+
+                <div class="attendance-form-group">
+
+                    <label for="attendanceQRStation">
+                        Trạm chấm công
+                    </label>
+
+                    <select id="attendanceQRStation">
+
+                        <option value="">
+                            Chưa có trạm chấm công
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="attendance-qr-placeholder">
+
+                    <i data-lucide="qr-code"></i>
+
+                    <strong>Chưa có mã QR</strong>
+
+                    <p>Hệ thống chưa kết nối trạm chấm công.</p>
+
+                </div>
+
+                <div class="attendance-form-notice">
+
+                    <i data-lucide="shield-check"></i>
+
+                    <p>
+                        Mã QR chính thức sẽ có thời hạn sử dụng
+                        và được xác thực từ máy chủ.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="attendance-modal-footer">
+
+            <button type="button" class="btn btn-secondary" data-close-modal="attendanceQRModal">
+
+                Đóng
+
+            </button>
+
+            <button type="button" class="btn btn-primary" disabled>
+
+                <i data-lucide="refresh-cw"></i>
+
+                Tạo mã QR
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= POPUP THIẾT LẬP VỊ TRÍ ================= -->
+
+<div class="attendance-modal-overlay" id="attendanceLocationModal" role="dialog" aria-modal="true"
+    aria-labelledby="attendanceLocationTitle" hidden>
+
+    <div class="attendance-modal">
+
+        <div class="attendance-modal-header">
+
+            <div>
+
+                <div class="attendance-modal-eyebrow">
+                    THIẾT LẬP GPS
+                </div>
+
+                <h2 id="attendanceLocationTitle">
+                    Thiết lập vị trí chấm công
+                </h2>
+
+                <p>
+                    Quản lý phạm vi cho phép chấm công.
+                </p>
+
+            </div>
+
+            <button type="button" class="attendance-modal-close" data-close-modal="attendanceLocationModal"
+                aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <div class="attendance-modal-body">
+
+            <form id="attendanceLocationForm">
+
+                <div class="attendance-form-grid">
+
+                    <div class="attendance-form-group full-width">
+
+                        <label for="locationName">
+                            Tên địa điểm
+                        </label>
+
+                        <input type="text" id="locationName" name="name" placeholder="Nhập tên văn phòng" required>
+
+                    </div>
+
+                    <div class="attendance-form-group full-width">
+
+                        <label for="locationAddress">
+                            Địa chỉ
+                        </label>
+
+                        <input type="text" id="locationAddress" name="address" placeholder="Nhập địa chỉ làm việc">
+
+                    </div>
+
+                    <div class="attendance-form-group">
+
+                        <label for="locationLatitude">
+                            Vĩ độ
+                        </label>
+
+                        <input type="number" id="locationLatitude" name="latitude" min="-90" max="90" step="any"
+                            placeholder="Nhập vĩ độ" required>
+
+                    </div>
+
+                    <div class="attendance-form-group">
+
+                        <label for="locationLongitude">
+                            Kinh độ
+                        </label>
+
+                        <input type="number" id="locationLongitude" name="longitude" min="-180" max="180" step="any"
+                            placeholder="Nhập kinh độ" required>
+
+                    </div>
+
+                    <div class="attendance-form-group full-width">
+
+                        <label for="locationRadius">
+                            Bán kính cho phép (mét)
+                        </label>
+
+                        <input type="number" id="locationRadius" name="radius" min="1" value="100" required>
+
+                    </div>
+
+                </div>
+
+                <button type="button" class="btn btn-secondary attendance-full-button" id="getCurrentLocation">
+
+                    <i data-lucide="locate-fixed"></i>
+
+                    Lấy vị trí hiện tại
+
+                </button>
+                <!-- ================= BẢN ĐỒ GPS ================= -->
+
+                <div class="attendance-map-section">
+
+                    <div class="attendance-map-heading">
+
+                        <strong>Phạm vi chấm công</strong>
+
+                        <span id="mapRadiusLabel">100 mét</span>
+
+                    </div>
+
+                    <div id="attendanceMap"></div>
+
+                    <p class="attendance-map-hint">
+                        Bấm trên bản đồ hoặc kéo ghim để chọn vị trí chấm công.
+                    </p>
+
+                </div>
+
+                <p id="locationFeedback" class="attendance-location-feedback" role="status"></p>
+
+            </form>
+
+        </div>
+
+        <div class="attendance-modal-footer">
+
+            <button type="button" class="btn btn-secondary" data-close-modal="attendanceLocationModal">
+
+                Đóng
+
+            </button>
+
+            <button type="submit" form="attendanceLocationForm" class="btn btn-primary" disabled>
+
+                <i data-lucide="save"></i>
+
+                Lưu vị trí
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= POPUP QUY ĐỊNH CHẤM CÔNG ================= -->
+
+<div class="attendance-modal-overlay" id="attendancePolicyModal" role="dialog" aria-modal="true"
+    aria-labelledby="attendancePolicyTitle" hidden>
+
+    <div class="attendance-modal">
+
+        <div class="attendance-modal-header">
+
+            <div>
+
+                <div class="attendance-modal-eyebrow">
+                    QUY ĐỊNH CHẤM CÔNG
+                </div>
+
+                <h2 id="attendancePolicyTitle">
+                    Thiết lập quy định
+                </h2>
+
+                <p>Quản lý thời gian chấm công cho phép.</p>
+
+            </div>
+
+            <button type="button" class="attendance-modal-close" data-close-modal="attendancePolicyModal"
+                aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <div class="attendance-modal-body">
+
+            <form id="attendancePolicyForm">
+
+                <div class="attendance-form-grid">
+
+                    <div class="attendance-form-group">
+
+                        <label for="allowedLateMinutes">
+                            Số phút đi muộn cho phép
+                        </label>
+
+                        <input type="number" id="allowedLateMinutes" min="0" value="5">
+
+                    </div>
+
+                    <div class="attendance-form-group">
+
+                        <label for="allowedEarlyMinutes">
+                            Số phút về sớm cho phép
+                        </label>
+
+                        <input type="number" id="allowedEarlyMinutes" min="0" value="0">
+
+                    </div>
+
+                    <div class="attendance-form-group">
+
+                        <label for="earlyCheckInMinutes">
+                            Cho phép check-in trước ca (phút)
+                        </label>
+
+                        <input type="number" id="earlyCheckInMinutes" min="0" value="30">
+
+                    </div>
+
+                    <div class="attendance-form-group">
+
+                        <label for="lateCheckOutMinutes">
+                            Cho phép check-out sau ca (phút)
+                        </label>
+
+                        <input type="number" id="lateCheckOutMinutes" min="0" value="60">
+
+                    </div>
+
+                </div>
+
+                <div class="attendance-form-notice">
+
+                    <i data-lucide="info"></i>
+
+                    <p>
+                        Các giá trị hiện tại chỉ là cấu hình mẫu,
+                        chưa được áp dụng vào hệ thống.
+                    </p>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <div class="attendance-modal-footer">
+
+            <button type="button" class="btn btn-secondary" data-close-modal="attendancePolicyModal">
+
+                Đóng
+
+            </button>
+
+            <button type="submit" form="attendancePolicyForm" class="btn btn-primary" disabled>
+
+                <i data-lucide="save"></i>
+
+                Lưu quy định
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= POPUP GỬI NHẮC ================= -->
+
+<div class="attendance-modal-overlay" id="attendanceReminderModal" role="dialog" aria-modal="true"
+    aria-labelledby="attendanceReminderTitle" hidden>
+
+    <div class="attendance-modal attendance-modal-small">
+
+        <div class="attendance-modal-header">
+
+            <div>
+
+                <div class="attendance-modal-eyebrow">
+                    THÔNG BÁO NHÂN VIÊN
+                </div>
+
+                <h2 id="attendanceReminderTitle">
+                    Gửi nhắc chấm công
+                </h2>
+
+                <p>Nhắc nhở nhân viên chưa chấm công.</p>
+
+            </div>
+
+            <button type="button" class="attendance-modal-close" data-close-modal="attendanceReminderModal"
+                aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <div class="attendance-modal-body">
+
+            <div class="attendance-reminder-summary">
+
+                <i data-lucide="users-round"></i>
+
+                <div>
+
+                    <strong>{{ not_checked_count }} nhân viên</strong>
+
+                    <p>Chưa chấm công theo dữ liệu hiện tại</p>
+
+                </div>
+
+            </div>
+
+            <form id="attendanceReminderForm">
+
+                <div class="attendance-form-group">
+
+                    <label for="reminderMessage">
+                        Nội dung nhắc nhở
+                    </label>
+
+                    <textarea id="reminderMessage" rows="5"
+                        required>Vui lòng thực hiện chấm công để ghi nhận thời gian làm việc hôm nay.</textarea>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <div class="attendance-modal-footer">
+
+            <button type="button" class="btn btn-secondary" data-close-modal="attendanceReminderModal">
+
+                Đóng
+
+            </button>
+
+            <button type="submit" form="attendanceReminderForm" class="btn btn-primary" disabled>
+
+                <i data-lucide="send"></i>
+
+                Gửi thông báo
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="{% static 'dashboard/js/attendance.js' %}"></script>
+
+{% endblock %}

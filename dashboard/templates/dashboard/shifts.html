@@ -1,0 +1,870 @@
+
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Ca & lịch làm việc | NexHrm{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'dashboard/css/shifts.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- ================= TIÊU ĐỀ TRANG ================= -->
+
+<div class="page-heading">
+
+    <div>
+
+        <div class="breadcrumb">NEXHRM / CHẤM CÔNG</div>
+
+        <h1>Ca &amp; lịch làm việc</h1>
+
+        <p>
+            <span id="scheduleDateRange"></span>
+            · {{ total_employees }} nhân viên trong phạm vi
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- ================= BỘ LỌC NHÂN VIÊN ================= -->
+
+<section class="panel schedule-employee-panel">
+
+    <div class="schedule-employee-heading">
+
+        <div class="schedule-employee-icon">
+            <i data-lucide="users-round"></i>
+        </div>
+
+        <div>
+
+            <h3>Xem lịch nhân viên</h3>
+
+            <p>Chọn một hoặc nhiều nhân viên để xem lịch làm việc.</p>
+
+        </div>
+
+    </div>
+
+    <div class="schedule-employee-filter" id="employeeScheduleFilter">
+
+        <button type="button"
+                class="schedule-filter-trigger"
+                id="scheduleFilterTrigger"
+                aria-expanded="false">
+
+            <i data-lucide="search"></i>
+
+            <span id="scheduleFilterLabel">
+                Tất cả nhân viên
+            </span>
+
+            <i data-lucide="chevron-down"></i>
+
+        </button>
+
+        <div class="schedule-filter-dropdown"
+             id="scheduleFilterDropdown"
+             hidden>
+
+            <div class="schedule-filter-search">
+
+                <i data-lucide="search"></i>
+
+                <input type="search"
+                       id="scheduleEmployeeSearch"
+                       placeholder="Tìm tên hoặc mã nhân viên..."
+                       aria-label="Tìm nhân viên">
+
+            </div>
+
+            <label class="schedule-employee-option select-all-option">
+
+                <input type="checkbox"
+                       id="scheduleSelectAll"
+                       checked>
+
+                <strong>Tất cả nhân viên</strong>
+
+            </label>
+
+            <div class="schedule-employee-options">
+
+                {% for employee in employees %}
+
+                <label class="schedule-employee-option"
+                       data-name="{{ employee.full_name }}"
+                       data-code="{{ employee.employee_code }}">
+
+                    <input type="checkbox"
+                           class="schedule-employee-checkbox"
+                           value="{{ employee.id }}"
+                           checked>
+
+                    <div class="schedule-option-avatar">
+                        {{ employee.full_name|first|upper }}
+                    </div>
+
+                    <div class="schedule-option-info">
+
+                        <strong>{{ employee.full_name }}</strong>
+
+                        <small>{{ employee.employee_code }}</small>
+
+                    </div>
+
+                </label>
+
+                {% empty %}
+
+                <p class="schedule-no-employees">
+                    Chưa có nhân viên.
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="schedule-filter-footer">
+
+                <span id="scheduleSelectedCount">
+                    {{ total_employees }} nhân viên
+                </span>
+
+                <button type="button" id="clearScheduleEmployees">
+                    Bỏ chọn
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= KHÔNG GIAN LỊCH ================= -->
+
+<div class="schedule-workspace">
+
+
+    <!-- ================= LỊCH NHỎ BÊN TRÁI ================= -->
+
+    <aside class="panel schedule-sidebar">
+
+        <button type="button"
+                class="btn btn-primary schedule-grid-button"
+                id="openAssignmentGrid">
+
+            <i data-lucide="plus"></i>
+
+            Mở lưới phân ca
+
+        </button>
+
+        <div class="schedule-divider"></div>
+
+
+        <!-- ĐIỀU HƯỚNG LỊCH NHỎ -->
+
+        <div class="mini-calendar-header">
+
+            <button type="button"
+                    class="calendar-icon-button"
+                    id="miniPrevMonth"
+                    aria-label="Tháng trước">
+
+                <i data-lucide="chevron-left"></i>
+
+            </button>
+
+            <strong id="miniCalendarTitle"></strong>
+
+            <button type="button"
+                    class="calendar-icon-button"
+                    id="miniNextMonth"
+                    aria-label="Tháng tiếp theo">
+
+                <i data-lucide="chevron-right"></i>
+
+            </button>
+
+        </div>
+
+
+        <!-- THỨ TRONG TUẦN -->
+
+        <div class="mini-calendar-weekdays">
+
+            <span>T2</span>
+            <span>T3</span>
+            <span>T4</span>
+            <span>T5</span>
+            <span>T6</span>
+            <span>T7</span>
+            <span>CN</span>
+
+        </div>
+
+
+        <!-- NGÀY TRONG THÁNG -->
+
+        <div class="mini-calendar-days"
+             id="miniCalendarDays">
+        </div>
+
+        <div class="schedule-divider"></div>
+
+
+        <!-- THỐNG KÊ NHỎ -->
+
+        <div class="schedule-sidebar-stats">
+
+            <div class="schedule-small-stat">
+
+                <strong id="scheduleEmployeeTotal">
+                    {{ total_employees }}
+                </strong>
+
+                <span>Nhân viên</span>
+
+            </div>
+
+            <div class="schedule-small-stat">
+
+                <strong>{{ total_shifts }}</strong>
+
+                <span>Loại ca mẫu</span>
+
+            </div>
+
+        </div>
+
+
+        <!-- CHÚ THÍCH -->
+
+        <div class="schedule-legend">
+
+            <h4>Chú thích</h4>
+
+            <div>
+                <span class="legend-dot administrative"></span>
+                Hành chính
+            </div>
+
+            <div>
+                <span class="legend-dot morning"></span>
+                Ca sáng
+            </div>
+
+            <div>
+                <span class="legend-dot afternoon"></span>
+                Ca chiều
+            </div>
+
+            <div>
+                <span class="legend-dot night"></span>
+                Ca đêm
+            </div>
+
+            <div>
+                <span class="legend-dot split"></span>
+                Ca gãy
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ================= LỊCH CHÍNH BÊN PHẢI ================= -->
+
+    <main class="schedule-main">
+
+
+        <!-- THANH ĐIỀU KHIỂN -->
+
+        <section class="panel schedule-toolbar">
+
+            <div class="schedule-toolbar-top">
+
+                <div class="schedule-navigation">
+
+                    <button type="button"
+                            class="calendar-icon-button"
+                            id="calendarPrevious"
+                            aria-label="Khoảng thời gian trước">
+
+                        <i data-lucide="arrow-left"></i>
+
+                    </button>
+
+                    <button type="button"
+                            class="calendar-today-button"
+                            id="calendarToday">
+
+                        Hôm nay
+
+                    </button>
+
+                    <button type="button"
+                            class="calendar-icon-button"
+                            id="calendarNext"
+                            aria-label="Khoảng thời gian tiếp theo">
+
+                        <i data-lucide="arrow-right"></i>
+
+                    </button>
+
+                    <h2 id="mainCalendarTitle"></h2>
+
+                </div>
+
+
+                <!-- CHẾ ĐỘ XEM -->
+
+                <div class="calendar-view-switch">
+
+                    <button type="button"
+                            class="calendar-view-button"
+                            data-view="day">
+
+                        Ngày
+
+                    </button>
+
+                    <button type="button"
+                            class="calendar-view-button"
+                            data-view="week">
+
+                        Tuần
+
+                    </button>
+
+                    <button type="button"
+                            class="calendar-view-button"
+                            data-view="two-weeks">
+
+                        2 tuần
+
+                    </button>
+
+                    <button type="button"
+                            class="calendar-view-button active"
+                            data-view="month">
+
+                        Tháng
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- CÔNG CỤ QUẢN LÝ -->
+
+            <div class="schedule-toolbar-bottom">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        id="openShiftSettings">
+
+                    <i data-lucide="settings"></i>
+
+                    Ca &amp; ngày nghỉ
+
+                </button>
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        id="openScheduleTemplates">
+
+                    <i data-lucide="calendar-days"></i>
+
+                    Mẫu lịch
+
+                </button>
+
+                <span class="schedule-save-status"
+                      id="scheduleSaveStatus">
+
+                    <i data-lucide="info"></i>
+
+                    Chế độ xem thử
+
+                </span>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= HƯỚNG DẪN XẾP CA ================= -->
+
+        <div class="schedule-notice" id="scheduleNotice">
+
+            <i data-lucide="info"></i>
+
+            <p>
+                Chọn một ca ở thanh Xếp nhanh, sau đó bấm vào
+                ngày trên lịch để thử phân ca.
+                Hoặc mở lưới phân ca để xem giao diện phân ca hàng loạt.
+            </p>
+
+        </div>
+
+
+        <!-- ================= XẾP CA NHANH ================= -->
+
+        <section class="schedule-quick-panel">
+
+            <span class="quick-shift-label">
+                Xếp nhanh
+            </span>
+
+            <button type="button"
+                    class="quick-shift-button"
+                    data-shift="administrative">
+
+                <span class="legend-dot administrative"></span>
+
+                <strong>Hành chính</strong>
+
+                <span>08:00–17:00</span>
+
+            </button>
+
+            <button type="button"
+                    class="quick-shift-button"
+                    data-shift="morning">
+
+                <span class="legend-dot morning"></span>
+
+                <strong>Sáng</strong>
+
+                <span>06:00–14:00</span>
+
+            </button>
+
+            <button type="button"
+                    class="quick-shift-button"
+                    data-shift="afternoon">
+
+                <span class="legend-dot afternoon"></span>
+
+                <strong>Chiều</strong>
+
+                <span>14:00–22:00</span>
+
+            </button>
+
+            <button type="button"
+                    class="quick-shift-button"
+                    data-shift="night">
+
+                <span class="legend-dot night"></span>
+
+                <strong>Đêm</strong>
+
+                <span>22:00–06:00</span>
+
+            </button>
+
+            <button type="button"
+                    class="quick-shift-button"
+                    data-shift="split">
+
+                <span class="legend-dot split"></span>
+
+                <strong>Ca gãy</strong>
+
+                <span>08:00–21:00</span>
+
+            </button>
+
+            <button type="button"
+                    class="quick-shift-button quick-shift-delete"
+                    data-shift="delete">
+
+                <i data-lucide="x"></i>
+
+                <strong>Xóa ca</strong>
+
+            </button>
+
+        </section>
+
+
+        <!-- ================= LỊCH LÀM VIỆC ================= -->
+
+        <section class="panel main-calendar-panel">
+
+            <div class="main-calendar-scroll">
+
+                <div class="main-calendar-weekdays"
+                     id="mainCalendarWeekdays">
+
+                    <span>THỨ 2</span>
+                    <span>THỨ 3</span>
+                    <span>THỨ 4</span>
+                    <span>THỨ 5</span>
+                    <span>THỨ 6</span>
+                    <span>THỨ 7</span>
+                    <span>CHỦ NHẬT</span>
+
+                </div>
+
+                <div class="main-calendar-days"
+                     id="mainCalendarDays">
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}
+
+
+{% block modals %}
+
+<!-- ================= POPUP LƯỚI PHÂN CA ================= -->
+
+<div class="schedule-modal-overlay"
+     id="assignmentGridModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="assignmentGridTitle"
+     hidden>
+
+    <div class="schedule-modal schedule-modal-large">
+
+        <div class="schedule-modal-header">
+
+            <div>
+
+                <div class="schedule-modal-eyebrow">
+                    QUẢN LÝ LỊCH LÀM VIỆC
+                </div>
+
+                <h2 id="assignmentGridTitle">
+                    Lưới phân ca
+                </h2>
+
+                <p>Phân ca theo nhân viên và ngày làm việc.</p>
+
+            </div>
+
+            <button type="button"
+                    class="schedule-modal-close"
+                    data-close-modal="assignmentGridModal"
+                    aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <div class="schedule-modal-body">
+
+            <div class="assignment-grid-toolbar">
+
+                <div class="assignment-form-group">
+
+                    <label for="assignmentStartDate">
+                        Từ ngày
+                    </label>
+
+                    <input type="date"
+                           id="assignmentStartDate"
+                           value="{{ today|date:'Y-m-d' }}">
+
+                </div>
+
+                <div class="assignment-form-group">
+
+                    <label for="assignmentEndDate">
+                        Đến ngày
+                    </label>
+
+                    <input type="date"
+                           id="assignmentEndDate"
+                           value="{{ today|date:'Y-m-d' }}">
+
+                </div>
+
+                <div class="assignment-form-group">
+
+                    <label for="assignmentShift">
+                        Ca làm việc
+                    </label>
+
+                    <select id="assignmentShift">
+
+                        <option value="">Chọn ca làm việc</option>
+                        <option value="administrative">Hành chính</option>
+                        <option value="morning">Ca sáng</option>
+                        <option value="afternoon">Ca chiều</option>
+                        <option value="night">Ca đêm</option>
+                        <option value="split">Ca gãy</option>
+                        <option value="delete">Xóa ca</option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <div class="assignment-table-wrapper">
+
+                <table class="assignment-table">
+
+                    <thead id="assignmentTableHead"></thead>
+
+                    <tbody id="assignmentTableBody"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <div class="schedule-modal-footer">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    data-close-modal="assignmentGridModal">
+
+                <i data-lucide="x"></i>
+                Đóng
+
+            </button>
+
+            <button type="button"
+                    class="btn btn-primary"
+                    id="saveAssignmentGrid"
+                    disabled>
+
+                <i data-lucide="save"></i>
+                Lưu phân ca
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= POPUP CA & NGÀY NGHỈ ================= -->
+
+<div class="schedule-modal-overlay"
+     id="shiftSettingsModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="shiftSettingsTitle"
+     hidden>
+
+    <div class="schedule-modal">
+
+        <div class="schedule-modal-header">
+
+            <div>
+
+                <div class="schedule-modal-eyebrow">
+                    THIẾT LẬP CHẤM CÔNG
+                </div>
+
+                <h2 id="shiftSettingsTitle">
+                    Ca &amp; ngày nghỉ
+                </h2>
+
+                <p>Quản lý các loại ca và ngày nghỉ của công ty.</p>
+
+            </div>
+
+            <button type="button"
+                    class="schedule-modal-close"
+                    data-close-modal="shiftSettingsModal"
+                    aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <div class="schedule-modal-body">
+
+            <div class="shift-settings-tabs">
+
+                <button type="button"
+                        class="shift-settings-tab active"
+                        data-settings-tab="shifts">
+
+                    <i data-lucide="clock"></i>
+                    Ca làm việc
+
+                </button>
+
+                <button type="button"
+                        class="shift-settings-tab"
+                        data-settings-tab="holidays">
+
+                    <i data-lucide="calendar-off"></i>
+                    Ngày nghỉ
+
+                </button>
+
+            </div>
+
+            <div id="settingsTabShifts">
+
+                <div class="shift-settings-heading">
+
+                    <h3>Danh sách ca làm việc mẫu</h3>
+
+                    <button type="button"
+                            class="btn btn-primary"
+                            disabled>
+
+                        <i data-lucide="plus"></i>
+                        Thêm ca
+
+                    </button>
+
+                </div>
+
+                <div id="shiftSettingsList"></div>
+
+            </div>
+
+            <div id="settingsTabHolidays" hidden>
+
+                <div class="schedule-empty-state">
+
+                    <i data-lucide="calendar-off"></i>
+
+                    <h3>Chưa thiết lập ngày nghỉ</h3>
+
+                    <p>Chức năng sẽ được kết nối ở giai đoạn sau.</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="schedule-modal-footer">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    data-close-modal="shiftSettingsModal">
+
+                Đóng
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= POPUP MẪU LỊCH ================= -->
+
+<div class="schedule-modal-overlay"
+     id="scheduleTemplatesModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="scheduleTemplatesTitle"
+     hidden>
+
+    <div class="schedule-modal">
+
+        <div class="schedule-modal-header">
+
+            <div>
+
+                <div class="schedule-modal-eyebrow">
+                    QUẢN LÝ LỊCH LÀM VIỆC
+                </div>
+
+                <h2 id="scheduleTemplatesTitle">
+                    Mẫu lịch
+                </h2>
+
+                <p>Quản lý và sử dụng lại các mẫu lịch làm việc.</p>
+
+            </div>
+
+            <button type="button"
+                    class="schedule-modal-close"
+                    data-close-modal="scheduleTemplatesModal"
+                    aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <div class="schedule-modal-body">
+
+            <div class="schedule-empty-state">
+
+                <i data-lucide="calendar-days"></i>
+
+                <h3>Chưa có mẫu lịch</h3>
+
+                <p>Tạo mẫu lịch để sử dụng cho các kỳ phân ca sau.</p>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        disabled>
+
+                    <i data-lucide="plus"></i>
+                    Tạo mẫu lịch
+
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="schedule-modal-footer">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    data-close-modal="scheduleTemplatesModal">
+
+                Đóng
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script src="{% static 'dashboard/js/shifts.js' %}"></script>
+
+{% endblock %}

@@ -1,0 +1,1342 @@
+
+/* ================= NEXHRM - CA & LỊCH LÀM VIỆC ================= */
+
+.schedule-employee-panel,
+.schedule-workspace,
+.schedule-modal-overlay {
+    --schedule-blue: #3478f6;
+    --schedule-text: #17243a;
+    --schedule-muted: #64748b;
+    --schedule-border: #dce3ed;
+    --schedule-background: #f5f7fb;
+}
+
+/* ================= BỘ LỌC NHÂN VIÊN ================= */
+
+.schedule-employee-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 18px 22px;
+    margin-bottom: 22px;
+    overflow: visible;
+}
+
+.schedule-employee-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+}
+
+.schedule-employee-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: #e6f8ef;
+    color: #07845e;
+    flex-shrink: 0;
+}
+
+.schedule-employee-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.schedule-employee-heading h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--schedule-text);
+}
+
+.schedule-employee-heading p {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--schedule-muted);
+}
+
+.schedule-employee-filter {
+    position: relative;
+    flex: 1.5;
+    min-width: 0;
+}
+
+.schedule-filter-trigger {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 46px;
+    padding: 0 15px;
+
+    border: 1px solid var(--schedule-border);
+    border-radius: 9px;
+    background: #ffffff;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--schedule-text);
+    cursor: pointer;
+}
+
+.schedule-filter-trigger span {
+    flex: 1;
+    text-align: left;
+}
+
+.schedule-filter-trigger svg {
+    width: 18px;
+    height: 18px;
+    color: #64748b;
+    flex-shrink: 0;
+}
+
+.schedule-filter-trigger:hover,
+.schedule-filter-trigger[aria-expanded="true"] {
+    border-color: #3478f6;
+}
+
+.schedule-filter-trigger[aria-expanded="true"] svg:last-child {
+    transform: rotate(180deg);
+}
+
+/* ================= DROPDOWN NHÂN VIÊN ================= */
+
+.schedule-filter-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 100;
+
+    padding: 10px;
+    background: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+}
+
+.schedule-filter-dropdown[hidden] {
+    display: none !important;
+}
+
+.schedule-filter-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    padding: 0 12px;
+    margin-bottom: 8px;
+
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.schedule-filter-search svg {
+    width: 17px;
+    height: 17px;
+    color: #64748b;
+}
+
+.schedule-filter-search input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.schedule-employee-options {
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.schedule-employee-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.schedule-employee-option[hidden] {
+    display: none !important;
+}
+
+.schedule-employee-option:hover {
+    background: #f1f5f9;
+}
+
+.schedule-employee-option input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: #3478f6;
+    flex-shrink: 0;
+}
+
+.select-all-option {
+    font-size: 13px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.schedule-option-avatar {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #eaf1ff;
+    color: #2563eb;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.schedule-option-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.schedule-option-info strong {
+    font-size: 13px;
+    color: #17243a;
+}
+
+.schedule-option-info small {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.schedule-filter-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 10px 4px;
+    border-top: 1px solid #e2e8f0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.schedule-filter-footer button {
+    border: none;
+    background: transparent;
+    color: #3478f6;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.schedule-no-employees {
+    padding: 20px;
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+}
+
+
+/* ================= BỐ CỤC KHÔNG GIAN LỊCH ================= */
+
+.schedule-workspace {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+}
+
+.schedule-main {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+
+/* ================= LỊCH NHỎ BÊN TRÁI ================= */
+
+.schedule-sidebar {
+    position: sticky;
+    top: 95px;
+    padding: 18px;
+    min-width: 0;
+}
+
+.schedule-grid-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 44px;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.schedule-divider {
+    height: 1px;
+    background: #e2e8f0;
+    margin: 18px 0;
+}
+
+.mini-calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.mini-calendar-header strong {
+    font-size: 13px;
+    font-weight: 700;
+    color: #17243a;
+    text-align: center;
+}
+
+.calendar-icon-button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #64748b;
+
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: 0.15s ease;
+}
+
+.calendar-icon-button:hover {
+    background: #eff6ff;
+    border-color: #b6cef9;
+    color: #2563eb;
+}
+
+.calendar-icon-button svg {
+    width: 19px;
+    height: 19px;
+}
+
+.mini-calendar-header .calendar-icon-button {
+    width: 30px;
+    height: 30px;
+    border-color: transparent;
+}
+
+.mini-calendar-weekdays,
+.mini-calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+}
+
+.mini-calendar-weekdays {
+    margin-bottom: 8px;
+}
+
+.mini-calendar-weekdays span {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: #8491a5;
+}
+
+.mini-calendar-day {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 0;
+
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    color: #334155;
+
+    cursor: pointer;
+}
+
+.mini-calendar-day:hover {
+    background: #eaf1ff;
+    color: #2563eb;
+}
+
+.mini-calendar-day.other-month {
+    color: #a5afbd;
+}
+
+.mini-calendar-day.today {
+    background: #eaf1ff;
+    color: #2563eb;
+    font-weight: 700;
+}
+
+.mini-calendar-day.selected {
+    background: #3478f6;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+
+/* ================= THỐNG KÊ NHỎ ================= */
+
+.schedule-sidebar-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.schedule-small-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 13px 8px;
+    background: #f2f5fa;
+    border-radius: 9px;
+}
+
+.schedule-small-stat strong {
+    font-size: 22px;
+    font-weight: 700;
+    color: #2563eb;
+}
+
+.schedule-small-stat span {
+    font-size: 11px;
+    color: #64748b;
+}
+
+
+/* ================= CHÚ THÍCH MÀU CA ================= */
+
+.schedule-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.schedule-legend h4 {
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+}
+
+.schedule-legend > div {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.legend-dot.administrative {
+    background: #07845e;
+}
+
+.legend-dot.morning {
+    background: #22a06b;
+}
+
+.legend-dot.afternoon {
+    background: #d99015;
+}
+
+.legend-dot.night {
+    background: #8054d9;
+}
+
+.legend-dot.split {
+    background: #dc4148;
+}
+
+
+/* ================= THANH ĐIỀU KHIỂN LỊCH ================= */
+
+.schedule-toolbar {
+    position: sticky;
+    top: 95px;
+    z-index: 20;
+    padding: 16px 18px;
+}
+
+.schedule-toolbar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.schedule-navigation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.schedule-navigation h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #17243a;
+    margin-left: 5px;
+}
+
+.calendar-today-button {
+    height: 38px;
+    padding: 0 8px;
+    border: none;
+    background: transparent;
+    color: #2563eb;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.calendar-today-button:hover {
+    color: #1d4ed8;
+}
+
+
+/* ================= CHẾ ĐỘ XEM LỊCH ================= */
+
+.calendar-view-switch {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #f1f5f9;
+}
+
+.calendar-view-button {
+    padding: 9px 15px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+
+    color: #64748b;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    cursor: pointer;
+}
+
+.calendar-view-button:hover {
+    color: #2563eb;
+}
+
+.calendar-view-button.active {
+    background: #ffffff;
+    border-color: #e2e8f0;
+    color: #2563eb;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.06);
+}
+
+.schedule-toolbar-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.schedule-toolbar-bottom .btn {
+    min-height: 38px;
+    font-size: 12px;
+}
+
+.schedule-save-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.schedule-save-status svg {
+    width: 16px;
+    height: 16px;
+}
+
+
+/* ================= THÔNG BÁO HƯỚNG DẪN ================= */
+
+.schedule-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 13px 16px;
+
+    background: #eaf1ff;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    color: #315580;
+}
+
+.schedule-notice svg {
+    width: 18px;
+    height: 18px;
+    color: #2563eb;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.schedule-notice p {
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+
+/* ================= THANH XẾP CA NHANH ================= */
+
+.schedule-quick-panel {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 13px;
+
+    background: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 10px;
+}
+
+.quick-shift-label {
+    padding: 8px 10px;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.quick-shift-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 7px 11px;
+
+    background: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 30px;
+
+    font-family: inherit;
+    font-size: 12px;
+    color: #64748b;
+
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.quick-shift-button strong {
+    font-weight: 600;
+    color: #17243a;
+}
+
+.quick-shift-button:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+}
+
+.quick-shift-button.active {
+    background: #eff6ff;
+    border-color: #3478f6;
+    box-shadow: 0 0 0 2px rgba(52, 120, 246, 0.08);
+}
+
+.quick-shift-delete svg {
+    width: 15px;
+    height: 15px;
+    color: #dc2626;
+}
+
+.quick-shift-delete.active {
+    background: #fef2f2;
+    border-color: #dc2626;
+}
+
+
+/* ================= LỊCH CHÍNH ================= */
+
+.main-calendar-panel {
+    padding: 0;
+    overflow: hidden;
+}
+
+.main-calendar-scroll {
+    overflow-x: auto;
+}
+
+.main-calendar-weekdays,
+.main-calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    min-width: 650px;
+}
+
+.main-calendar-weekdays {
+    background: #f5f7fb;
+}
+
+.main-calendar-weekdays span {
+    padding: 15px 5px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    border-bottom: 1px solid #dce3ed;
+    border-right: 1px solid #e2e8f0;
+}
+
+.main-calendar-day {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    min-width: 0;
+    min-height: 125px;
+    padding: 10px;
+
+    border: none;
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    background: #ffffff;
+
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.main-calendar-day:hover {
+    background: #f8faff;
+}
+
+.main-calendar-day.other-month {
+    background: #f8fafc;
+}
+
+.main-calendar-day.selected {
+    background: #f5f8ff;
+    box-shadow: inset 0 0 0 2px #3478f6;
+}
+
+.calendar-day-number {
+    display: grid;
+    place-items: center;
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+
+    color: #17243a;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.other-month .calendar-day-number {
+    color: #a5afbd;
+}
+
+.main-calendar-day.today .calendar-day-number {
+    background: #3478f6;
+    color: #ffffff;
+}
+
+.main-calendar-day.weekend:not(.selected) {
+    background: #fafbfd;
+}
+
+.calendar-day-shifts {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+}
+
+.calendar-shift-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 6px 7px;
+    border-radius: 5px;
+
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.calendar-shift-item.administrative {
+    background: #e6f8ef;
+    color: #07845e;
+}
+
+.calendar-shift-item.morning {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.calendar-shift-item.afternoon {
+    background: #fff4df;
+    color: #b7791f;
+}
+
+.calendar-shift-item.night {
+    background: #f1eaff;
+    color: #8054d9;
+}
+
+.calendar-shift-item.split {
+    background: #fee2e2;
+    color: #dc4148;
+}
+
+/* Chế độ xem theo ngày */
+
+.main-calendar-weekdays.day-view,
+.main-calendar-days.day-view {
+    grid-template-columns: 1fr;
+    min-width: 0;
+}
+
+.main-calendar-days.day-view .main-calendar-day {
+    min-height: 380px;
+}
+
+
+/* ================= POPUP DÙNG CHUNG ================= */
+
+.schedule-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+}
+
+.schedule-modal-overlay[hidden] {
+    display: none !important;
+}
+
+body.schedule-modal-open {
+    overflow: hidden;
+}
+
+.schedule-modal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 800px;
+    max-height: 94vh;
+
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 25px 70px rgba(15, 23, 42, 0.25);
+
+    animation: scheduleModalIn 0.2s ease;
+}
+
+.schedule-modal-large {
+    max-width: 1250px;
+}
+
+@keyframes scheduleModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ================= HEADER POPUP ================= */
+
+.schedule-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 20px 24px;
+    border-bottom: 1px solid #e2e8f0;
+    flex-shrink: 0;
+}
+
+.schedule-modal-eyebrow {
+    margin-bottom: 7px;
+    color: #3478f6;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+}
+
+.schedule-modal-header h2 {
+    margin-bottom: 6px;
+    color: #17243a;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.schedule-modal-header p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.schedule-modal-close {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+
+    border: none;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #64748b;
+
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.schedule-modal-close:hover {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.schedule-modal-close svg {
+    width: 20px;
+    height: 20px;
+}
+
+.schedule-modal-body {
+    min-height: 0;
+    padding: 22px 24px;
+    overflow-y: auto;
+}
+
+.schedule-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 15px 24px;
+
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    flex-shrink: 0;
+}
+
+.schedule-modal-footer .btn {
+    min-height: 40px;
+}
+
+.schedule-modal .btn:disabled {
+    background: #e2e8f0;
+    border-color: #e2e8f0;
+    color: #94a3b8;
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+
+/* ================= LƯỚI PHÂN CA ================= */
+
+.assignment-grid-toolbar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.assignment-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.assignment-form-group label {
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.assignment-form-group input,
+.assignment-form-group select {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 0 12px;
+
+    background: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 13px;
+    color: #334155;
+}
+
+.assignment-form-group input:focus,
+.assignment-form-group select:focus {
+    outline: none;
+    border-color: #3478f6;
+    box-shadow: 0 0 0 3px rgba(52, 120, 246, 0.08);
+}
+
+.assignment-form-group select {
+    appearance: none;
+    padding-right: 35px;
+    font-weight: 500;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+}
+
+.assignment-table-wrapper {
+    max-height: 450px;
+    overflow: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.assignment-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.assignment-table th,
+.assignment-table td {
+    min-width: 90px;
+    padding: 12px 10px;
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: center;
+    font-size: 12px;
+}
+
+.assignment-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #f5f7fb;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.assignment-table th:first-child,
+.assignment-table td:first-child {
+    position: sticky;
+    left: 0;
+    min-width: 190px;
+    text-align: left;
+    background: #ffffff;
+    z-index: 1;
+}
+
+.assignment-table th:first-child {
+    z-index: 3;
+    background: #f5f7fb;
+}
+
+.assignment-employee-name {
+    display: block;
+    color: #17243a;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.assignment-employee-code {
+    display: block;
+    margin-top: 5px;
+    color: #64748b;
+    font-size: 11px;
+}
+
+.assignment-cell {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 36px;
+
+    border: 1px dashed #dce3ed;
+    border-radius: 6px;
+    background: #f8fafc;
+
+    color: #94a3b8;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.assignment-cell:hover {
+    background: #eff6ff;
+    border-color: #3478f6;
+    color: #3478f6;
+}
+
+
+/* ================= CA & NGÀY NGHỈ ================= */
+
+.shift-settings-tabs {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.shift-settings-tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 2px;
+
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.shift-settings-tab svg {
+    width: 17px;
+    height: 17px;
+}
+
+.shift-settings-tab.active {
+    color: #3478f6;
+    border-bottom-color: #3478f6;
+}
+
+.shift-settings-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.shift-settings-heading h3 {
+    font-size: 15px;
+    color: #17243a;
+}
+
+.shift-settings-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 15px;
+    margin-bottom: 10px;
+
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+}
+
+.shift-settings-item strong {
+    color: #17243a;
+    font-size: 13px;
+}
+
+.shift-settings-item span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+
+/* ================= TRẠNG THÁI TRỐNG ================= */
+
+.schedule-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    min-height: 230px;
+    padding: 30px 20px;
+
+    background: #f8fafc;
+    border: 1px dashed #dce3ed;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.schedule-empty-state > svg {
+    width: 38px;
+    height: 38px;
+    color: #3478f6;
+    stroke-width: 1.6;
+}
+
+.schedule-empty-state h3 {
+    color: #334155;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.schedule-empty-state p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* ================= HỖ TRỢ BÀN PHÍM ================= */
+
+.schedule-workspace button:focus-visible,
+.schedule-employee-panel button:focus-visible,
+.schedule-modal button:focus-visible {
+    outline: 2px solid #3478f6;
+    outline-offset: 2px;
+}
+
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 1450px) {
+
+    .schedule-workspace {
+        grid-template-columns: 235px minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .schedule-sidebar {
+        padding: 14px;
+    }
+
+    .schedule-navigation h2 {
+        font-size: 18px;
+    }
+
+    .calendar-view-button {
+        padding: 8px 11px;
+    }
+
+    .main-calendar-day {
+        min-height: 110px;
+    }
+}
+
+@media (max-width: 1100px) {
+
+    .schedule-employee-panel {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+    }
+
+    .schedule-workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .schedule-sidebar {
+        position: static;
+        width: 100%;
+        max-width: 340px;
+    }
+
+    .schedule-toolbar {
+        position: static;
+    }
+
+    .schedule-toolbar-top {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .schedule-toolbar,
+    .schedule-employee-panel {
+        padding: 14px;
+    }
+
+    .schedule-navigation h2 {
+        font-size: 17px;
+    }
+
+    .schedule-toolbar-bottom {
+        justify-content: flex-start;
+    }
+
+    .calendar-view-switch {
+        width: 100%;
+    }
+
+    .calendar-view-button {
+        flex: 1;
+        padding: 9px 6px;
+    }
+
+    .assignment-grid-toolbar {
+        grid-template-columns: 1fr;
+    }
+
+    .schedule-modal-overlay {
+        padding: 12px;
+    }
+
+    .schedule-modal-header,
+    .schedule-modal-body,
+    .schedule-modal-footer {
+        padding: 16px;
+    }
+
+    .schedule-modal-header h2 {
+        font-size: 19px;
+    }
+}

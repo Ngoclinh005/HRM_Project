@@ -1,0 +1,335 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}NexHrm{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'dashboard/css/base.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <div class="app">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+
+            <!-- LOGO -->
+            <a href="{% url 'dashboard_home' %}" class="brand">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 60 60" width="36" height="36">
+                        <defs>
+                            <linearGradient id="nextGradient" x1="0" y1="1" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#60A5FA" />
+                                <stop offset="100%" stop-color="#A78BFA" />
+                            </linearGradient>
+                        </defs>
+
+                        <path d="M10 45 L25 15 L38 38 L52 12" fill="none" stroke="url(#nextGradient)" stroke-width="12"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </div>
+
+                <div class="brand-info">
+                    <div class="brand-name">NexHrm</div>
+                    <div class="brand-sub">
+                        NEX GENERATION HR MANAGEMENT
+                    </div>
+                </div>
+            </a>
+
+            <!-- MENU -->
+
+            <nav class="sidebar-menu-scroll">
+
+                <!-- TỔNG QUAN -->
+                <div class="menu-title">Tổng quan</div>
+
+                <a href="{% url 'dashboard_home' %}"
+                    class="menu-item {% if request.resolver_match.url_name == 'dashboard_home' %}active{% endif %}">
+                    <i data-lucide="layout-dashboard" class="menu-icon"></i>
+                    <span class="menu-text">Bảng điều khiển</span>
+                </a>
+
+                <a href="{% url 'news' %}"
+                    class="menu-item {% if request.resolver_match.url_name == 'news' %}active{% endif %}">
+
+                    <i data-lucide="newspaper" class="menu-icon"></i>
+
+                    <span class="menu-text">Bản tin nội bộ</span>
+
+                </a>
+
+                <!-- NHÂN SỰ -->
+                <div class="menu-title">Nhân sự</div>
+
+                <a href="{% url 'employees' %}"
+                    class="menu-item {% if request.resolver_match.url_name == 'employees' %}active{% endif %}">
+                    <i data-lucide="users-round" class="menu-icon"></i>
+                    <span class="menu-text">Nhân viên</span>
+                </a>
+
+                <!-- CHẤM CÔNG -->
+                <div class="menu-title">Chấm công</div>
+
+                <a href="{% url 'shifts' %}"
+                    class="menu-item {% if request.resolver_match.url_name == 'shifts' %}active{% endif %}">
+
+                    <i data-lucide="calendar-clock" class="menu-icon"></i>
+
+                    <span class="menu-text">Ca &amp; lịch làm việc</span>
+
+                </a>
+
+                <a href="{% url 'attendance' %}"
+                    class="menu-item {% if request.resolver_match.url_name == 'attendance' %}active{% endif %}">
+
+                    <i data-lucide="fingerprint" class="menu-icon"></i>
+
+                    <span class="menu-text">Điểm danh</span>
+
+                </a>
+
+                <a href="{% url 'requests' %}"
+                    class="menu-item {% if request.resolver_match.url_name == 'requests' %}active{% endif %}">
+
+                    <i data-lucide="file-text" class="menu-icon"></i>
+
+                    <span class="menu-text">Đơn từ</span>
+
+                </a>
+
+                <!-- LƯƠNG VÀ BÁO CÁO -->
+                <div class="menu-title">Lương &amp; báo cáo</div>
+
+                <a href="{% url 'timesheet' %}"
+                    class="menu-item {% if request.resolver_match.url_name == 'timesheet' %}active{% endif %}">
+
+                    <i data-lucide="calendar-check" class="menu-icon"></i>
+
+                    <span class="menu-text">Bảng công</span>
+
+                </a>
+
+                <a href="#" class="menu-item" data-pending>
+                    <i data-lucide="wallet" class="menu-icon"></i>
+                    <span class="menu-text">Bảng lương</span>
+                </a>
+
+                <a href="#" class="menu-item" data-pending>
+                    <i data-lucide="chart-no-axes-combined" class="menu-icon"></i>
+                    <span class="menu-text">Báo cáo</span>
+                </a>
+
+                <!-- HỆ THỐNG -->
+                <div class="menu-title">Hệ thống</div>
+
+                <a href="#" class="menu-item" data-pending>
+                    <i data-lucide="user-round" class="menu-icon"></i>
+                    <span class="menu-text">Hồ sơ của tôi</span>
+                </a>
+
+                <a href="#" class="menu-item" data-pending>
+                    <i data-lucide="settings" class="menu-icon"></i>
+                    <span class="menu-text">Cài đặt</span>
+                </a>
+
+                <a href="#" class="menu-item" data-pending>
+                    <i data-lucide="shield-check" class="menu-icon"></i>
+                    <span class="menu-text">Phân quyền</span>
+                </a>
+
+                <a href="#" class="menu-item" data-pending>
+                    <i data-lucide="history" class="menu-icon"></i>
+                    <span class="menu-text">Nhật ký</span>
+                </a>
+
+            </nav>
+
+
+            <!-- TÀI KHOẢN -->
+            <div class="sidebar-user">
+
+                <div class="sidebar-avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-name">
+                        {{ display_name|default:request.user.username }}
+                    </div>
+
+                    <div class="sidebar-user-role">
+                        {% if request.user.is_superuser %}
+                        Quản trị hệ thống
+                        {% elif request.user.is_staff %}
+                        Nhân sự quản trị
+                        {% else %}
+                        Nhân viên
+                        {% endif %}
+                    </div>
+                </div>
+
+                <a href="{% url 'logout' %}" class="sidebar-logout" title="Đăng xuất" aria-label="Đăng xuất">
+                    <i data-lucide="log-out"></i>
+                </a>
+
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main" id="mainContent">
+
+            <!-- HEADER -->
+            <header class="topbar">
+                <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Thu gọn hoặc mở menu"
+                    aria-controls="sidebar" aria-expanded="true">
+
+                    <i data-lucide="menu"></i>
+
+                </button>
+
+                <!-- TÌM KIẾM -->
+                <form class="search-box" method="GET" action="{% url 'employees' %}">
+
+                    <span class="search-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="m20 20-4-4" />
+                        </svg>
+                    </span>
+
+                    <input class="search" type="search" name="search" aria-label="Tìm kiếm nhân viên"
+                        placeholder="Tìm tên, mã nhân viên, email...">
+
+                </form>
+
+                <!-- HEADER BÊN PHẢI -->
+                <div class="top-right">
+
+                    <div class="topbar-date" id="currentDate"></div>
+
+                    <!-- LÀM MỚI -->
+                    <button type="button" class="topbar-refresh" id="refreshButton" title="Làm mới"
+                        aria-label="Làm mới">
+                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 7v5h-5" />
+                            <path d="M4 17v-5h5" />
+                            <path d="M5.5 9a7 7 0 0 1 11.5-2L20 12" />
+                            <path d="M18.5 15a7 7 0 0 1-11.5 2L4 12" />
+                        </svg>
+                    </button>
+
+                    <!-- THÔNG BÁO -->
+                    <div class="notification-wrapper">
+
+                        <button type="button" class="topbar-notification" id="notificationButton" title="Thông báo"
+                            aria-label="Thông báo" aria-expanded="false">
+
+                            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                                <path d="M10 21h4" />
+                            </svg>
+
+                        </button>
+
+                        <div class="notification-dropdown" id="notificationDropdown" hidden>
+                            <h3>Thông báo</h3>
+                            <p>Chức năng thông báo chưa được kết nối.</p>
+                        </div>
+
+                    </div>
+
+                    <!-- HỒ SƠ CÁ NHÂN -->
+                    <div class="profile-wrapper">
+
+                        <button type="button" class="topbar-profile" id="profileButton" aria-expanded="false">
+
+                            <div class="topbar-avatar">
+                                {{ request.user.username|first|upper }}
+                            </div>
+
+                            <div class="topbar-profile-info">
+
+                                <div class="topbar-profile-name">
+                                    {{ display_name|default:request.user.username }}
+                                </div>
+
+                                <div class="topbar-profile-role">
+                                    {% if request.user.is_superuser %}
+                                    Quản trị viên
+                                    {% elif request.user.is_staff %}
+                                    Nhân sự quản trị
+                                    {% else %}
+                                    Nhân viên
+                                    {% endif %}
+                                </div>
+
+                            </div>
+
+                        </button>
+
+                        <div class="profile-dropdown" id="profileDropdown" hidden>
+
+                            <a href="#" data-pending>
+                                Hồ sơ của tôi
+                            </a>
+
+                            <a href="#" data-pending>
+                                Đổi mật khẩu
+                            </a>
+
+                            <a href="{% url 'logout' %}">
+                                Đăng xuất
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+            <!-- NỘI DUNG RIÊNG CỦA TỪNG TRANG -->
+            <div class="content">
+
+                {% block content %}
+                {% endblock %}
+
+            </div>
+
+            <!-- FOOTER -->
+            <footer class="footer">
+                © {% now "Y" %} NexHrm · Hệ thống quản lý nhân sự
+            </footer>
+
+        </main>
+
+    </div>
+
+    <!-- THÔNG BÁO NHANH -->
+    <div class="toast-container" id="toastContainer" role="status" aria-live="polite">
+    </div>
+
+    {% block modals %}{% endblock %}
+
+    <!-- JAVASCRIPT DÙNG CHUNG -->
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script src="{% static 'dashboard/js/base.js' %}"></script>
+
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+
+</html>

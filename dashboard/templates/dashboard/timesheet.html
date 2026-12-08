@@ -1,0 +1,1609 @@
+
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Bảng công | NexHrm{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'dashboard/css/timesheet.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- ================= TIÊU ĐỀ TRANG ================= -->
+
+<div class="page-heading">
+
+    <div>
+
+        <div class="breadcrumb">
+            NEXHRM / LƯƠNG & BÁO CÁO
+        </div>
+
+        <h1>Bảng công</h1>
+
+        <p>
+            Quản lý công ngày, công tháng, hiệu chỉnh và chốt kỳ.
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- ================= THANH CÔNG CỤ ================= -->
+
+<div class="timesheet-toolbar">
+
+    <!-- CHỌN THÁNG -->
+
+    <div class="timesheet-period">
+
+        <button type="button"
+                id="previousMonth"
+                aria-label="Tháng trước">
+
+            <i data-lucide="chevron-left"></i>
+
+        </button>
+
+        <div class="timesheet-period-label">
+
+            <i data-lucide="calendar-days"></i>
+
+            <strong id="timesheetMonthLabel">
+                Tháng {{ current_month }}/{{ current_year }}
+            </strong>
+
+            <span id="currentMonthBadge">
+                Tháng này
+            </span>
+
+        </div>
+
+        <button type="button"
+                id="nextMonth"
+                aria-label="Tháng sau">
+
+            <i data-lucide="chevron-right"></i>
+
+        </button>
+
+    </div>
+
+
+    <!-- CÁC NÚT CHỨC NĂNG -->
+
+    <div class="timesheet-actions">
+
+        <!-- XUẤT DỮ LIỆU -->
+
+        <div class="timesheet-export-wrapper">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    id="timesheetExportButton"
+                    aria-expanded="false">
+
+                <i data-lucide="download"></i>
+
+                Xuất dữ liệu
+
+                <i data-lucide="chevron-down"></i>
+
+            </button>
+
+            <div class="timesheet-export-menu"
+                 id="timesheetExportMenu"
+                 hidden>
+
+                <button type="button" disabled>
+
+                    <i data-lucide="file-spreadsheet"></i>
+
+                    Xuất Excel
+
+                </button>
+
+                <button type="button" disabled>
+
+                    <i data-lucide="file-text"></i>
+
+                    Xuất CSV
+
+                </button>
+
+                <button type="button" disabled>
+
+                    <i data-lucide="file-down"></i>
+
+                    Xuất PDF
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- XÁC NHẬN BẢNG CÔNG -->
+
+        <button type="button"
+                class="btn btn-secondary"
+                id="openConfirmTimesheet">
+
+            <i data-lucide="check-check"></i>
+
+            Xác nhận công
+
+        </button>
+
+
+        <!-- NHẬP CÔNG -->
+
+        <button type="button"
+                class="btn btn-secondary"
+                id="openImportTimesheet">
+
+            <i data-lucide="upload"></i>
+
+            Nhập công từ file
+
+        </button>
+
+
+        <!-- TỔNG HỢP -->
+
+        <button type="button"
+                class="btn btn-secondary"
+                id="openGenerateTimesheet">
+
+            <i data-lucide="refresh-cw"></i>
+
+            Tổng hợp
+
+        </button>
+
+
+        <!-- CHỐT KỲ -->
+
+        <button type="button"
+                class="btn btn-primary"
+                id="openLockTimesheet">
+
+            <i data-lucide="lock"></i>
+
+            Chốt kỳ
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- ================= TRẠNG THÁI KỲ CÔNG ================= -->
+
+<div class="timesheet-period-status">
+
+    <div class="timesheet-period-status-info">
+
+        <i data-lucide="info"></i>
+
+        <span>
+            Kỳ công chưa được tổng hợp.
+        </span>
+
+    </div>
+
+    <span class="timesheet-period-badge">
+
+        <i data-lucide="lock-open"></i>
+
+        Chưa chốt kỳ
+
+    </span>
+
+</div>
+
+
+<!-- ================= THỐNG KÊ ================= -->
+
+<section class="timesheet-stats">
+
+    <div class="timesheet-stat-card">
+
+        <div class="timesheet-stat-icon blue">
+
+            <i data-lucide="users-round"></i>
+
+        </div>
+
+        <div class="timesheet-stat-info">
+
+            <span>Tổng nhân viên</span>
+
+            <strong>{{ total_employees }}</strong>
+
+            <small>Trong danh sách hiện tại</small>
+
+        </div>
+
+    </div>
+
+
+    <div class="timesheet-stat-card">
+
+        <div class="timesheet-stat-icon green">
+
+            <i data-lucide="calendar-check"></i>
+
+        </div>
+
+        <div class="timesheet-stat-info">
+
+            <span>Tổng công thực tế</span>
+
+            <strong>—</strong>
+
+            <small>Ngày công trong kỳ</small>
+
+        </div>
+
+    </div>
+
+
+    <div class="timesheet-stat-card">
+
+        <div class="timesheet-stat-icon orange">
+
+            <i data-lucide="clock"></i>
+
+        </div>
+
+        <div class="timesheet-stat-info">
+
+            <span>Tổng giờ tăng ca</span>
+
+            <strong>—</strong>
+
+            <small>Giờ làm thêm trong kỳ</small>
+
+        </div>
+
+    </div>
+
+
+    <div class="timesheet-stat-card">
+
+        <div class="timesheet-stat-icon purple">
+
+            <i data-lucide="clipboard-check"></i>
+
+        </div>
+
+        <div class="timesheet-stat-info">
+
+            <span>Đã xác nhận</span>
+
+            <strong>—</strong>
+
+            <small>Nhân viên xác nhận công</small>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= KHUNG BẢNG CÔNG ================= -->
+
+<section class="panel timesheet-panel">
+
+    <!-- THANH TAB -->
+
+    <div class="timesheet-tabs">
+
+        <button type="button"
+                class="timesheet-tab active"
+                data-tab="monthly">
+
+            Tổng hợp tháng
+
+        </button>
+
+        <button type="button"
+                class="timesheet-tab"
+                data-tab="daily">
+
+            Chi tiết từng ngày
+
+        </button>
+
+    </div>
+
+
+    <!-- ================= TỔNG HỢP THÁNG ================= -->
+
+    <div id="monthlyTimesheetContent"
+         class="timesheet-tab-content">
+
+        <div class="timesheet-list-header">
+
+            <div class="timesheet-list-title">
+
+                <h3>Bảng công tháng</h3>
+
+                <p id="monthlyResultCount">
+                    {{ total_employees }} nhân viên
+                </p>
+
+            </div>
+
+            <div class="timesheet-filters">
+
+                <select id="monthlyDepartmentFilter"
+                        class="timesheet-filter"
+                        aria-label="Phòng ban">
+
+                    <option value="">Phòng ban</option>
+                    <option>Phòng ban chung</option>
+                    <option>Nhân sự</option>
+                    <option>Kỹ thuật</option>
+                    <option>Kinh doanh</option>
+                    <option>Kế toán</option>
+                    <option>Vận hành</option>
+                    <option>Marketing</option>
+
+                </select>
+
+                <select id="monthlyConfirmFilter"
+                        class="timesheet-filter"
+                        aria-label="Trạng thái xác nhận">
+
+                    <option value="">Xác nhận</option>
+                    <option value="pending">Chờ xác nhận</option>
+                    <option value="confirmed">Đã xác nhận</option>
+                    <option value="unavailable">Chưa tổng hợp</option>
+
+                </select>
+
+                <select id="monthlySituationFilter"
+                        class="timesheet-filter"
+                        aria-label="Tình hình công">
+
+                    <option value="">Tình hình</option>
+                    <option value="late">Có đi muộn</option>
+                    <option value="early">Có về sớm</option>
+                    <option value="absent">Có vắng mặt</option>
+                    <option value="overtime">Có tăng ca</option>
+
+                </select>
+
+                <div class="timesheet-search">
+
+                    <i data-lucide="search"></i>
+
+                    <input type="search"
+                           id="monthlySearchInput"
+                           placeholder="Tìm tên, mã nhân viên..."
+                           aria-label="Tìm nhân viên"
+                           autocomplete="off">
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- BẢNG TỔNG HỢP -->
+
+        <div class="timesheet-table-wrapper">
+
+            <table class="timesheet-monthly-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>NHÂN VIÊN</th>
+
+                        <th>CÔNG CHUẨN</th>
+
+                        <th>CÔNG THỰC TẾ</th>
+
+                        <th>PHÉP</th>
+
+                        <th>VẮNG</th>
+
+                        <th>ĐI MUỘN</th>
+
+                        <th>VỀ SỚM</th>
+
+                        <th>OT</th>
+
+                        <th>XÁC NHẬN</th>
+
+                        <th>THAO TÁC</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="monthlyTimesheetBody">
+
+                    {% for employee in employees %}
+
+                    <tr class="timesheet-monthly-row"
+                        data-id="{{ employee.id }}"
+                        data-name="{{ employee.full_name }}"
+                        data-code="{{ employee.employee_code }}"
+                        data-department="{{ employee.department|default_if_none:'' }}"
+                        data-position="{{ employee.position|default_if_none:'' }}"
+                        data-confirm="unavailable">
+
+                        <td>
+
+                            <div class="timesheet-employee">
+
+                                <div class="timesheet-avatar">
+
+                                    {{ employee.full_name|first|upper }}
+
+                                </div>
+
+                                <div>
+
+                                    <strong>
+                                        {{ employee.full_name }}
+                                    </strong>
+
+                                    <small>
+                                        {{ employee.employee_code }}
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+                        <td>—</td>
+
+                        <td>—</td>
+
+                        <td>—</td>
+
+                        <td>—</td>
+
+                        <td>—</td>
+
+                        <td>—</td>
+
+                        <td>—</td>
+
+                        <td>
+
+                            <span class="timesheet-confirm-status unavailable">
+
+                                Chưa tổng hợp
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <button type="button"
+                                    class="timesheet-detail-button"
+                                    data-employee-id="{{ employee.id }}"
+                                    data-employee-name="{{ employee.full_name }}"
+                                    aria-label="Xem chi tiết công"
+                                    title="Xem chi tiết công">
+
+                                <i data-lucide="eye"></i>
+
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="10">
+
+                            <div class="timesheet-empty-state">
+
+                                <i data-lucide="users-round"></i>
+
+                                <h3>Chưa có nhân viên</h3>
+
+                                <p>
+                                    Thêm nhân viên để quản lý bảng công.
+                                </p>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+
+                    <tr id="monthlyNoResults" hidden>
+
+                        <td colspan="10">
+
+                            <div class="timesheet-empty-state">
+
+                                <i data-lucide="search-x"></i>
+
+                                <h3>Không tìm thấy nhân viên</h3>
+
+                                <p>
+                                    Hãy thay đổi từ khóa hoặc bộ lọc.
+                                </p>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- FOOTER BẢNG -->
+
+        <div class="timesheet-table-footer">
+
+            <span id="monthlyVisibleCount">
+
+                Hiển thị {{ total_employees }} nhân viên
+
+            </span>
+
+            <span>
+
+                Dữ liệu công chưa được tổng hợp
+
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= CHI TIẾT TỪNG NGÀY ================= -->
+
+    <div id="dailyTimesheetContent"
+         class="timesheet-tab-content"
+         hidden>
+
+        <div class="timesheet-list-header">
+
+            <div class="timesheet-list-title">
+
+                <h3>Chi tiết công từng ngày</h3>
+
+                <p id="dailyResultCount">
+
+                    {{ total_employees }} nhân viên
+
+                </p>
+
+            </div>
+
+            <div class="timesheet-filters">
+
+                <select id="dailyDepartmentFilter"
+                        class="timesheet-filter"
+                        aria-label="Phòng ban">
+
+                    <option value="">Phòng ban</option>
+                    <option>Phòng ban chung</option>
+                    <option>Nhân sự</option>
+                    <option>Kỹ thuật</option>
+                    <option>Kinh doanh</option>
+                    <option>Kế toán</option>
+                    <option>Vận hành</option>
+                    <option>Marketing</option>
+
+                </select>
+
+                <select id="dailyPositionFilter"
+                        class="timesheet-filter"
+                        aria-label="Chức vụ">
+
+                    <option value="">Chức vụ</option>
+                    <option>Nhân viên</option>
+                    <option>Trưởng nhóm</option>
+                    <option>Chuyên viên</option>
+
+                </select>
+
+                <div class="timesheet-search">
+
+                    <i data-lucide="search"></i>
+
+                    <input type="search"
+                           id="dailySearchInput"
+                           placeholder="Tìm tên, mã nhân viên..."
+                           aria-label="Tìm nhân viên"
+                           autocomplete="off">
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================= CHÚ THÍCH ================= -->
+
+        <div class="timesheet-legend">
+
+            <div class="timesheet-legend-item">
+                <span class="work-code full">X</span>
+                Đủ công
+            </div>
+
+            <div class="timesheet-legend-item">
+                <span class="work-code half">N</span>
+                Nửa công
+            </div>
+
+            <div class="timesheet-legend-item">
+                <span class="work-code leave">P</span>
+                Nghỉ phép
+            </div>
+
+            <div class="timesheet-legend-item">
+                <span class="work-code holiday">L</span>
+                Nghỉ lễ
+            </div>
+
+            <div class="timesheet-legend-item">
+                <span class="work-code business">CT</span>
+                Công tác
+            </div>
+
+            <div class="timesheet-legend-item">
+                <span class="work-code absent">V</span>
+                Vắng mặt
+            </div>
+
+            <div class="timesheet-legend-item">
+                <span class="work-code unpaid">KP</span>
+                Không lương
+            </div>
+
+            <div class="timesheet-legend-item">
+                <span class="work-code off">OFF</span>
+                Không có ca
+            </div>
+
+            <div class="timesheet-legend-item">
+                <span class="work-dot late"></span>
+                Đi muộn
+            </div>
+
+            <div class="timesheet-legend-item">
+                <span class="work-dot overtime"></span>
+                Có tăng ca
+            </div>
+
+            <div class="timesheet-legend-item">
+                <span class="work-dot early"></span>
+                Về sớm
+            </div>
+
+            <div class="timesheet-legend-item">
+                <span class="work-code unknown">—</span>
+                Chưa có dữ liệu
+            </div>
+
+        </div>
+
+
+        <!-- ================= LƯỚI BẢNG CÔNG ================= -->
+
+        <div class="timesheet-daily-wrapper">
+
+            <table class="timesheet-daily-table"
+                   id="dailyTimesheetTable">
+
+                <thead>
+
+                    <tr id="dailyTimesheetHeader">
+
+                        <th class="sticky-employee">
+
+                            NHÂN VIÊN
+
+                        </th>
+
+                        <!-- JAVASCRIPT TẠO CÁC NGÀY TRONG THÁNG -->
+
+                        <th class="sticky-total">
+
+                            CÔNG
+
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="dailyTimesheetBody">
+
+                    {% for employee in employees %}
+
+                    <tr class="timesheet-daily-row"
+                        data-id="{{ employee.id }}"
+                        data-name="{{ employee.full_name }}"
+                        data-code="{{ employee.employee_code }}"
+                        data-department="{{ employee.department|default_if_none:'' }}"
+                        data-position="{{ employee.position|default_if_none:'' }}">
+
+                        <td class="sticky-employee">
+
+                            <div class="timesheet-daily-employee">
+
+                                <strong>
+                                    {{ employee.full_name }}
+                                </strong>
+
+                                <small>
+                                    {{ employee.employee_code }}
+                                </small>
+
+                            </div>
+
+                        </td>
+
+                        <!-- JAVASCRIPT TẠO Ô CÔNG TỪNG NGÀY -->
+
+                        <td class="sticky-total">
+
+                            —
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div id="dailyNoResults"
+             class="timesheet-empty-state"
+             hidden>
+
+            <i data-lucide="search-x"></i>
+
+            <h3>Không có nhân viên phù hợp</h3>
+
+        </div>
+
+        <div class="timesheet-table-footer">
+
+            <span id="dailyVisibleCount">
+
+                Hiển thị {{ total_employees }} nhân viên
+
+            </span>
+
+            <span>
+
+                Bấm vào ô ngày để xem hoặc hiệu chỉnh công.
+
+            </span>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block modals %}
+
+
+<!-- ================= POPUP NHẬP CÔNG ================= -->
+
+<div class="timesheet-modal-overlay"
+     id="importTimesheetModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="importTimesheetTitle"
+     hidden>
+
+    <div class="timesheet-modal">
+
+        <div class="timesheet-modal-header">
+
+            <div>
+
+                <div class="timesheet-modal-eyebrow">
+                    QUẢN LÝ BẢNG CÔNG
+                </div>
+
+                <h2 id="importTimesheetTitle">
+                    Nhập công từ file
+                </h2>
+
+                <p>
+                    Nhập dữ liệu chấm công từ Excel hoặc CSV.
+                </p>
+
+            </div>
+
+            <button type="button"
+                    class="timesheet-modal-close"
+                    data-close-modal="importTimesheetModal"
+                    aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <div class="timesheet-modal-body">
+
+            <form id="importTimesheetForm">
+
+                <div class="timesheet-form-group">
+
+                    <label>Kỳ công</label>
+
+                    <input type="text"
+                           class="timesheet-selected-period"
+                           readonly>
+
+                </div>
+
+                <div class="timesheet-form-group">
+
+                    <label>File dữ liệu chấm công</label>
+
+                    <label class="timesheet-upload-area"
+                           for="timesheetImportFile">
+
+                        <i data-lucide="cloud-upload"></i>
+
+                        <strong>
+                            Chọn file dữ liệu
+                        </strong>
+
+                        <span>
+                            Hỗ trợ Excel (.xlsx) và CSV (.csv)
+                        </span>
+
+                        <input type="file"
+                               id="timesheetImportFile"
+                               accept=".xlsx,.csv"
+                               hidden>
+
+                    </label>
+
+                    <p id="timesheetImportFileName"></p>
+
+                </div>
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        disabled>
+
+                    <i data-lucide="download"></i>
+
+                    Tải file mẫu
+
+                </button>
+
+                <div class="timesheet-form-notice">
+
+                    <i data-lucide="info"></i>
+
+                    <p>
+                        Dữ liệu nhập cần được kiểm tra mã nhân viên,
+                        ngày làm việc và bản ghi trùng trước khi lưu.
+                    </p>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <div class="timesheet-modal-footer">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    data-close-modal="importTimesheetModal">
+
+                Đóng
+
+            </button>
+
+            <button type="submit"
+                    form="importTimesheetForm"
+                    class="btn btn-primary"
+                    disabled>
+
+                <i data-lucide="upload"></i>
+
+                Nhập dữ liệu
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= POPUP TỔNG HỢP CÔNG ================= -->
+
+<div class="timesheet-modal-overlay"
+     id="generateTimesheetModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="generateTimesheetTitle"
+     hidden>
+
+    <div class="timesheet-modal timesheet-modal-small">
+
+        <div class="timesheet-modal-header">
+
+            <div>
+
+                <div class="timesheet-modal-eyebrow">
+                    TỔNG HỢP DỮ LIỆU
+                </div>
+
+                <h2 id="generateTimesheetTitle">
+                    Tổng hợp bảng công
+                </h2>
+
+                <p>
+                    Tổng hợp dữ liệu làm việc trong kỳ.
+                </p>
+
+            </div>
+
+            <button type="button"
+                    class="timesheet-modal-close"
+                    data-close-modal="generateTimesheetModal"
+                    aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <div class="timesheet-modal-body">
+
+            <div class="timesheet-form-group">
+
+                <label>Kỳ tổng hợp</label>
+
+                <input type="text"
+                       class="timesheet-selected-period"
+                       readonly>
+
+            </div>
+
+            <div class="timesheet-source-list">
+
+                <div>
+
+                    <i data-lucide="calendar-clock"></i>
+
+                    Ca & lịch làm việc
+
+                </div>
+
+                <div>
+
+                    <i data-lucide="fingerprint"></i>
+
+                    Dữ liệu điểm danh
+
+                </div>
+
+                <div>
+
+                    <i data-lucide="file-check"></i>
+
+                    Đơn từ đã được duyệt
+
+                </div>
+
+            </div>
+
+            <div class="timesheet-form-notice">
+
+                <i data-lucide="info"></i>
+
+                <p>
+                    Chức năng tổng hợp chưa kết nối dữ liệu
+                    chấm công chính thức.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="timesheet-modal-footer">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    data-close-modal="generateTimesheetModal">
+
+                Đóng
+
+            </button>
+
+            <button type="button"
+                    class="btn btn-primary"
+                    disabled>
+
+                <i data-lucide="refresh-cw"></i>
+
+                Tổng hợp bảng công
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= POPUP XÁC NHẬN CÔNG ================= -->
+
+<div class="timesheet-modal-overlay"
+     id="confirmTimesheetModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="confirmTimesheetTitle"
+     hidden>
+
+    <div class="timesheet-modal timesheet-modal-small">
+
+        <div class="timesheet-modal-header">
+
+            <div>
+
+                <div class="timesheet-modal-eyebrow">
+                    XÁC NHẬN BẢNG CÔNG
+                </div>
+
+                <h2 id="confirmTimesheetTitle">
+                    Xác nhận bảng công của tôi
+                </h2>
+
+                <p>
+                    Kiểm tra dữ liệu công trước khi xác nhận.
+                </p>
+
+            </div>
+
+            <button type="button"
+                    class="timesheet-modal-close"
+                    data-close-modal="confirmTimesheetModal"
+                    aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <div class="timesheet-modal-body">
+
+            <div class="timesheet-form-group">
+
+                <label>Nhân viên</label>
+
+                <input type="text"
+                       value="{{ display_name }}"
+                       readonly>
+
+            </div>
+
+            <div class="timesheet-form-group">
+
+                <label>Kỳ công</label>
+
+                <input type="text"
+                       class="timesheet-selected-period"
+                       readonly>
+
+            </div>
+
+            <div class="timesheet-form-notice">
+
+                <i data-lucide="info"></i>
+
+                <p>
+                    Chưa có bảng công cá nhân để xác nhận.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="timesheet-modal-footer">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    data-close-modal="confirmTimesheetModal">
+
+                Đóng
+
+            </button>
+
+            <button type="button"
+                    class="btn btn-primary"
+                    disabled>
+
+                <i data-lucide="check"></i>
+
+                Xác nhận
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= POPUP CHỐT KỲ ================= -->
+
+<div class="timesheet-modal-overlay"
+     id="lockTimesheetModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="lockTimesheetTitle"
+     hidden>
+
+    <div class="timesheet-modal timesheet-modal-small">
+
+        <div class="timesheet-modal-header">
+
+            <div>
+
+                <div class="timesheet-modal-eyebrow">
+                    QUẢN LÝ KỲ CÔNG
+                </div>
+
+                <h2 id="lockTimesheetTitle">
+                    Chốt kỳ công
+                </h2>
+
+                <p>
+                    Khóa dữ liệu công để chuẩn bị tính lương.
+                </p>
+
+            </div>
+
+            <button type="button"
+                    class="timesheet-modal-close"
+                    data-close-modal="lockTimesheetModal"
+                    aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <div class="timesheet-modal-body">
+
+            <div class="timesheet-lock-icon">
+
+                <i data-lucide="lock"></i>
+
+            </div>
+
+            <div class="timesheet-form-group">
+
+                <label>Kỳ công cần chốt</label>
+
+                <input type="text"
+                       class="timesheet-selected-period"
+                       readonly>
+
+            </div>
+
+            <div class="timesheet-lock-warning">
+
+                <i data-lucide="alert-triangle"></i>
+
+                <div>
+
+                    <strong>
+                        Lưu ý trước khi chốt kỳ
+                    </strong>
+
+                    <p>
+                        Sau khi chốt, dữ liệu công sẽ không
+                        được chỉnh sửa trực tiếp.
+                    </p>
+
+                    <p>
+                        Việc mở lại kỳ công cần được phân quyền
+                        và ghi nhận trong nhật ký hệ thống.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="timesheet-form-notice">
+
+                <i data-lucide="info"></i>
+
+                <p>
+                    Cần tổng hợp và kiểm tra bảng công
+                    trước khi thực hiện chốt kỳ.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="timesheet-modal-footer">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    data-close-modal="lockTimesheetModal">
+
+                Đóng
+
+            </button>
+
+            <button type="button"
+                    class="btn btn-primary"
+                    disabled>
+
+                <i data-lucide="lock"></i>
+
+                Xác nhận chốt kỳ
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= POPUP HIỆU CHỈNH CÔNG ================= -->
+
+<div class="timesheet-modal-overlay"
+     id="editTimesheetModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="editTimesheetTitle"
+     hidden>
+
+    <div class="timesheet-modal">
+
+        <div class="timesheet-modal-header">
+
+            <div>
+
+                <div class="timesheet-modal-eyebrow">
+                    CHI TIẾT NGÀY CÔNG
+                </div>
+
+                <h2 id="editTimesheetTitle">
+                    Hiệu chỉnh công
+                </h2>
+
+                <p>
+                    Kiểm tra và điều chỉnh dữ liệu công từng ngày.
+                </p>
+
+            </div>
+
+            <button type="button"
+                    class="timesheet-modal-close"
+                    data-close-modal="editTimesheetModal"
+                    aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <div class="timesheet-modal-body">
+
+            <form id="editTimesheetForm">
+
+                <input type="hidden"
+                       id="editTimesheetEmployeeId">
+
+                <div class="timesheet-form-grid">
+
+                    <div class="timesheet-form-group full-width">
+
+                        <label>Nhân viên</label>
+
+                        <input type="text"
+                               id="editTimesheetEmployee"
+                               readonly>
+
+                    </div>
+
+                    <div class="timesheet-form-group">
+
+                        <label>Ngày làm việc</label>
+
+                        <input type="date"
+                               id="editTimesheetDate"
+                               readonly>
+
+                    </div>
+
+                    <div class="timesheet-form-group">
+
+                        <label>Loại công</label>
+
+                        <select id="editTimesheetType" required>
+
+                            <option value="">Chọn loại công</option>
+                            <option value="full">Đủ công</option>
+                            <option value="half">Nửa công</option>
+                            <option value="leave">Nghỉ phép</option>
+                            <option value="holiday">Nghỉ lễ</option>
+                            <option value="business">Công tác</option>
+                            <option value="absent">Vắng mặt</option>
+                            <option value="unpaid">Nghỉ không lương</option>
+                            <option value="off">Không có ca</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="timesheet-form-group">
+
+                        <label>Giờ vào</label>
+
+                        <input type="time"
+                               id="editTimesheetCheckIn">
+
+                    </div>
+
+                    <div class="timesheet-form-group">
+
+                        <label>Giờ ra</label>
+
+                        <input type="time"
+                               id="editTimesheetCheckOut">
+
+                    </div>
+
+                    <div class="timesheet-form-group">
+
+                        <label>Số phút đi muộn</label>
+
+                        <input type="number"
+                               id="editTimesheetLate"
+                               min="0"
+                               step="1"
+                               placeholder="Chưa có dữ liệu">
+
+                    </div>
+
+                    <div class="timesheet-form-group">
+
+                        <label>Số phút về sớm</label>
+
+                        <input type="number"
+                               id="editTimesheetEarly"
+                               min="0"
+                               step="1"
+                               placeholder="Chưa có dữ liệu">
+
+                    </div>
+
+                    <div class="timesheet-form-group full-width">
+
+                        <label>Số giờ tăng ca (OT)</label>
+
+                        <input type="number"
+                               id="editTimesheetOvertime"
+                               min="0"
+                               step="0.25"
+                               placeholder="Chưa có dữ liệu">
+
+                    </div>
+
+                    <div class="timesheet-form-group full-width">
+
+                        <label>
+                            Lý do hiệu chỉnh
+                            <span class="required">*</span>
+                        </label>
+
+                        <textarea id="editTimesheetReason"
+                                  rows="3"
+                                  placeholder="Nhập lý do hiệu chỉnh công..."
+                                  required></textarea>
+
+                    </div>
+
+                </div>
+
+                <div class="timesheet-form-notice">
+
+                    <i data-lucide="info"></i>
+
+                    <p>
+                        Mọi thay đổi bảng công cần được lưu
+                        vào nhật ký hiệu chỉnh.
+                    </p>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <div class="timesheet-modal-footer">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    data-close-modal="editTimesheetModal">
+
+                Đóng
+
+            </button>
+
+            <button type="submit"
+                    form="editTimesheetForm"
+                    class="btn btn-primary"
+                    disabled>
+
+                <i data-lucide="save"></i>
+
+                Lưu hiệu chỉnh
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= POPUP CHI TIẾT NHÂN VIÊN ================= -->
+
+<div class="timesheet-modal-overlay"
+     id="detailTimesheetModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="detailTimesheetTitle"
+     hidden>
+
+    <div class="timesheet-modal">
+
+        <div class="timesheet-modal-header">
+
+            <div>
+
+                <div class="timesheet-modal-eyebrow">
+                    BẢNG CÔNG NHÂN VIÊN
+                </div>
+
+                <h2 id="detailTimesheetTitle">
+                    Chi tiết bảng công
+                </h2>
+
+                <p id="detailTimesheetEmployee"></p>
+
+            </div>
+
+            <button type="button"
+                    class="timesheet-modal-close"
+                    data-close-modal="detailTimesheetModal"
+                    aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <div class="timesheet-modal-body">
+
+            <div class="timesheet-form-group">
+
+                <label>Kỳ công</label>
+
+                <input type="text"
+                       class="timesheet-selected-period"
+                       readonly>
+
+            </div>
+
+            <div class="timesheet-empty-state">
+
+                <i data-lucide="calendar-check"></i>
+
+                <h3>Chưa có dữ liệu công</h3>
+
+                <p>
+                    Dữ liệu chi tiết sẽ được hiển thị
+                    sau khi tổng hợp bảng công.
+                </p>
+
+            </div>
+
+            <h3 class="timesheet-history-title">
+
+                Lịch sử hiệu chỉnh
+
+            </h3>
+
+            <div class="timesheet-history-empty">
+
+                Chưa có dữ liệu lịch sử hiệu chỉnh.
+
+            </div>
+
+        </div>
+
+        <div class="timesheet-modal-footer">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    data-close-modal="detailTimesheetModal">
+
+                Đóng
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script src="{% static 'dashboard/js/timesheet.js' %}"></script>
+
+{% endblock %}

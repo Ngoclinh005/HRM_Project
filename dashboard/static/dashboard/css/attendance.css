@@ -1,0 +1,1754 @@
+
+/* ================= NEXHRM - ĐIỂM DANH ================= */
+
+.attendance-header-actions,
+.attendance-stats,
+.attendance-shifts-panel,
+.attendance-workspace,
+.attendance-modal-overlay {
+    --att-blue: #3478f6;
+    --att-text: #17243a;
+    --att-muted: #64748b;
+    --att-border: #dce3ed;
+    --att-background: #f5f7fb;
+}
+
+/* ================= THỜI GIAN CẬP NHẬT ================= */
+
+.attendance-update-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.attendance-live-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #94a3b8;
+}
+
+/* ================= THANH CÔNG CỤ ================= */
+
+.attendance-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.attendance-header-actions .btn {
+    min-height: 44px;
+    font-weight: 600;
+}
+
+.attendance-header-actions .btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.attendance-header-actions .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+
+/* ================= THỐNG KÊ ĐIỂM DANH ================= */
+
+.attendance-stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.attendance-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-width: 0;
+    min-height: 110px;
+    padding: 18px 15px;
+
+    border: 1px solid var(--stat-border);
+    border-radius: 13px;
+    background: var(--stat-bg);
+
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+.attendance-stat-card.total {
+    --stat-color: #2563eb;
+    --stat-bg: #ffffff;
+    --stat-border: #dce3ed;
+    --stat-icon: #eaf1ff;
+}
+
+.attendance-stat-card.on-time {
+    --stat-color: #07845e;
+    --stat-bg: #f0faf5;
+    --stat-border: #ccebdd;
+    --stat-icon: #dcf5e8;
+}
+
+.attendance-stat-card.late {
+    --stat-color: #b7791f;
+    --stat-bg: #fff9ef;
+    --stat-border: #f6dfb8;
+    --stat-icon: #fff0d8;
+}
+
+.attendance-stat-card.not-checked {
+    --stat-color: #dc2626;
+    --stat-bg: #fff5f5;
+    --stat-border: #fecaca;
+    --stat-icon: #fee2e2;
+}
+
+.attendance-stat-card.no-shift {
+    --stat-color: #8054d9;
+    --stat-bg: #f7f3ff;
+    --stat-border: #e2d6fa;
+    --stat-icon: #ede5ff;
+}
+
+.attendance-stat-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--stat-color);
+}
+
+.attendance-stat-card.active {
+    border-color: var(--stat-color);
+    box-shadow: 0 0 0 3px color-mix(
+        in srgb,
+        var(--stat-color) 12%,
+        transparent
+    );
+}
+
+.attendance-stat-icon {
+    display: grid;
+    place-items: center;
+
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+
+    background: var(--stat-icon);
+    color: var(--stat-color);
+
+    flex-shrink: 0;
+}
+
+.attendance-stat-icon svg {
+    width: 23px;
+    height: 23px;
+    stroke-width: 1.8;
+}
+
+.attendance-stat-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.attendance-stat-info strong {
+    color: var(--stat-color);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.attendance-stat-info > span {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.attendance-stat-info small {
+    color: #8491a5;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+
+/* ================= CA HÔM NAY ================= */
+
+.attendance-shifts-panel {
+    padding: 24px;
+    margin-bottom: 22px;
+}
+
+.attendance-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.attendance-panel-header h3 {
+    color: #17243a;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.attendance-panel-header p {
+    margin-top: 7px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.attendance-policy-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 10px 14px;
+    border: 1px solid #f6dfb8;
+    border-radius: 30px;
+
+    background: #fff4e5;
+    color: #b7791f;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.attendance-policy-button svg {
+    width: 16px;
+    height: 16px;
+}
+
+.attendance-policy-button:hover {
+    background: #ffedd5;
+}
+
+.attendance-shift-summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+
+    margin-top: 18px;
+    padding: 12px 15px;
+
+    background: #f5f7fb;
+    border-radius: 8px;
+
+    color: #64748b;
+    font-size: 12px;
+}
+
+.attendance-shift-summary span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.attendance-shift-summary svg {
+    width: 16px;
+    height: 16px;
+}
+
+.attendance-shifts-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 220px;
+    padding: 24px 15px 10px;
+    text-align: center;
+}
+
+.attendance-empty-icon {
+    display: grid;
+    place-items: center;
+
+    width: 58px;
+    height: 58px;
+    margin-bottom: 14px;
+
+    background: #eaf1ff;
+    color: #3478f6;
+    border-radius: 15px;
+}
+
+.attendance-empty-icon svg {
+    width: 29px;
+    height: 29px;
+    stroke-width: 1.7;
+}
+
+.attendance-shifts-empty h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.attendance-shifts-empty p {
+    margin-top: 8px;
+    margin-bottom: 18px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.attendance-shifts-empty .btn {
+    min-height: 42px;
+    text-decoration: none;
+}
+
+
+/* ================= BỐ CỤC ĐIỂM DANH ================= */
+
+.attendance-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    align-items: start;
+    gap: 20px;
+}
+
+.attendance-list-panel {
+    min-width: 0;
+    padding: 22px;
+}
+
+.attendance-list-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.attendance-list-heading h3 {
+    color: #17243a;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.attendance-list-heading p {
+    margin-top: 6px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.attendance-refresh-button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+
+    background: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 8px;
+    color: #64748b;
+
+    cursor: pointer;
+}
+
+.attendance-refresh-button svg {
+    width: 18px;
+    height: 18px;
+}
+
+.attendance-refresh-button:hover {
+    background: #eff6ff;
+    color: #3478f6;
+}
+
+
+/* ================= BỘ LỌC TRẠNG THÁI ================= */
+
+.attendance-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.attendance-status-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.attendance-filter-button {
+    min-height: 35px;
+    padding: 8px 12px;
+
+    background: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 30px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+
+    white-space: nowrap;
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.attendance-filter-button:hover {
+    background: #f5f7fb;
+    color: #2563eb;
+}
+
+.attendance-filter-button.active {
+    background: #eaf1ff;
+    border-color: #b6cef9;
+    color: #2563eb;
+    font-weight: 600;
+}
+
+
+/* ================= TÌM KIẾM ================= */
+
+.attendance-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    flex: 1 1 210px;
+    min-width: 180px;
+    max-width: 320px;
+    height: 40px;
+    padding: 0 12px;
+
+    background: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 9px;
+}
+
+.attendance-search svg {
+    width: 18px;
+    height: 18px;
+    color: #8491a5;
+    flex-shrink: 0;
+}
+
+.attendance-search input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+
+    font-family: inherit;
+    font-size: 13px;
+    color: #334155;
+}
+
+.attendance-search input::placeholder {
+    color: #94a3b8;
+}
+
+.attendance-search:focus-within {
+    border-color: #3478f6;
+    box-shadow: 0 0 0 3px rgba(52, 120, 246, 0.08);
+}
+
+
+/* ================= BẢNG ĐIỂM DANH ================= */
+
+.attendance-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.attendance-table {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: collapse;
+}
+
+.attendance-table thead {
+    background: #f5f7fb;
+}
+
+.attendance-table th {
+    padding: 15px 12px;
+
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+
+    text-align: left;
+    white-space: nowrap;
+}
+
+.attendance-table th:first-child {
+    border-radius: 8px 0 0 8px;
+}
+
+.attendance-table th:last-child {
+    border-radius: 0 8px 8px 0;
+}
+
+.attendance-table td {
+    padding: 16px 12px;
+    border-bottom: 1px solid #edf0f5;
+
+    color: #334155;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.attendance-employee-row:hover {
+    background: #f8faff;
+}
+
+.attendance-table tr[hidden] {
+    display: none !important;
+}
+
+.attendance-employee-info {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.attendance-avatar {
+    display: grid;
+    place-items: center;
+
+    width: 37px;
+    height: 37px;
+    border-radius: 50%;
+
+    background: #eaf1ff;
+    color: #3478f6;
+
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.attendance-employee-row:nth-child(4n+2) .attendance-avatar {
+    background: #e6f8ef;
+    color: #07845e;
+}
+
+.attendance-employee-row:nth-child(4n+3) .attendance-avatar {
+    background: #fff2e2;
+    color: #d97706;
+}
+
+.attendance-employee-row:nth-child(4n+4) .attendance-avatar {
+    background: #f1eaff;
+    color: #8054d9;
+}
+
+.attendance-employee-info strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #17243a;
+}
+
+.attendance-employee-info small {
+    display: block;
+    margin-top: 5px;
+    font-size: 11px;
+    color: #8491a5;
+}
+
+.attendance-muted {
+    color: #94a3b8;
+}
+
+.attendance-time {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    color: #64748b;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ================= TRẠNG THÁI ĐIỂM DANH ================= */
+
+.attendance-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 7px 10px;
+    border-radius: 30px;
+
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.attendance-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+}
+
+.attendance-status.on-time {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.attendance-status.late {
+    background: #fff2e2;
+    color: #b7791f;
+}
+
+.attendance-status.not-checked {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.attendance-status.no-shift {
+    background: #f1eaff;
+    color: #8054d9;
+}
+
+.attendance-status.early {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.attendance-status.leave {
+    background: #eaf1ff;
+    color: #2563eb;
+}
+
+
+/* ================= NÚT CHẤM CÔNG HỘ ================= */
+
+.attendance-manual-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    min-height: 32px;
+    padding: 7px 10px;
+
+    background: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 8px;
+
+    color: #64748b;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.attendance-manual-button svg {
+    width: 14px;
+    height: 14px;
+}
+
+.attendance-manual-button:hover {
+    background: #eff6ff;
+    border-color: #b6cef9;
+    color: #2563eb;
+}
+
+.attendance-table-footer {
+    padding-top: 18px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+
+/* ================= BẢNG KHÔNG CÓ DỮ LIỆU ================= */
+
+.attendance-table-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    min-height: 200px;
+    padding: 25px;
+    text-align: center;
+}
+
+.attendance-table-empty > svg {
+    width: 35px;
+    height: 35px;
+    color: #3478f6;
+    stroke-width: 1.6;
+}
+
+.attendance-table-empty strong {
+    font-size: 15px;
+    color: #334155;
+}
+
+.attendance-table-empty p {
+    color: #64748b;
+    font-size: 12px;
+}
+
+
+/* ================= KHU VỰC BÊN PHẢI ================= */
+
+.attendance-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+}
+
+.attendance-side-card {
+    padding: 20px;
+}
+
+.attendance-side-icon {
+    display: grid;
+    place-items: center;
+
+    width: 44px;
+    height: 44px;
+    margin-bottom: 15px;
+    border-radius: 12px;
+}
+
+.attendance-side-icon svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.8;
+}
+
+.attendance-side-icon.blue {
+    background: #eaf1ff;
+    color: #2563eb;
+}
+
+.attendance-side-icon.orange {
+    background: #fff2e2;
+    color: #d97706;
+}
+
+.attendance-side-icon.green {
+    background: #e6f8ef;
+    color: #07845e;
+}
+
+.attendance-side-card h3 {
+    color: #17243a;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+
+/* ================= VỊ TRÍ CHẤM CÔNG ================= */
+
+.attendance-location-empty {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 12px;
+    margin-bottom: 12px;
+
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+}
+
+.attendance-location-empty > svg {
+    width: 22px;
+    height: 22px;
+    color: #94a3b8;
+    flex-shrink: 0;
+}
+
+.attendance-location-empty strong {
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.attendance-location-empty p {
+    margin-top: 5px;
+    color: #8491a5;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.attendance-full-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 40px;
+}
+
+.attendance-full-button svg {
+    width: 17px;
+    height: 17px;
+}
+
+
+/* ================= CẢNH BÁO ================= */
+
+.attendance-alert-list {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 14px;
+}
+
+.attendance-alert-list p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* ================= PHƯƠNG THỨC CHẤM CÔNG ================= */
+
+.attendance-method {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 12px 0;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.attendance-method:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.attendance-method svg {
+    width: 17px;
+    height: 17px;
+    color: #64748b;
+    flex-shrink: 0;
+}
+
+.attendance-method > span {
+    flex: 1;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.attendance-method small {
+    color: #94a3b8;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+
+/* ================= POPUP DÙNG CHUNG ================= */
+
+.attendance-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+}
+
+.attendance-modal-overlay[hidden] {
+    display: none !important;
+}
+
+body.attendance-modal-open {
+    overflow: hidden;
+}
+
+.attendance-modal {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 720px;
+    max-height: 94vh;
+
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+
+    box-shadow: 0 25px 70px rgba(15, 23, 42, 0.25);
+
+    animation: attendanceModalIn 0.2s ease;
+}
+
+.attendance-modal-small {
+    max-width: 500px;
+}
+
+@keyframes attendanceModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* ================= HEADER POPUP ================= */
+
+.attendance-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    padding: 20px 24px;
+    border-bottom: 1px solid #e2e8f0;
+    flex-shrink: 0;
+}
+
+.attendance-modal-eyebrow {
+    margin-bottom: 7px;
+    color: #3478f6;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+}
+
+.attendance-modal-header h2 {
+    color: #17243a;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.attendance-modal-header p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.attendance-modal-close {
+    display: grid;
+    place-items: center;
+
+    width: 36px;
+    height: 36px;
+    padding: 0;
+
+    background: #f1f5f9;
+    border: none;
+    border-radius: 8px;
+
+    color: #64748b;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.attendance-modal-close:hover {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.attendance-modal-close svg {
+    width: 20px;
+    height: 20px;
+}
+
+
+/* ================= BODY POPUP ================= */
+
+.attendance-modal-body {
+    min-height: 0;
+    padding: 22px 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.attendance-modal-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.attendance-modal-body::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+
+/* ================= FORM CHẤM CÔNG ================= */
+
+.attendance-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.attendance-form-grid .full-width {
+    grid-column: 1 / -1;
+}
+
+.attendance-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.attendance-form-group[hidden] {
+    display: none !important;
+}
+
+.attendance-form-group label {
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.attendance-form-group .required {
+    color: #dc2626;
+}
+
+.attendance-form-group input,
+.attendance-form-group select,
+.attendance-form-group textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 0 13px;
+
+    background: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 8px;
+
+    color: #334155;
+    font-family: inherit;
+    font-size: 13px;
+
+    outline: none;
+    transition: 0.15s ease;
+}
+
+.attendance-form-group textarea {
+    height: auto;
+    min-height: 100px;
+    padding: 12px 13px;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+.attendance-form-group input::placeholder,
+.attendance-form-group textarea::placeholder {
+    color: #94a3b8;
+}
+
+.attendance-form-group input:focus,
+.attendance-form-group select:focus,
+.attendance-form-group textarea:focus {
+    border-color: #3478f6;
+    box-shadow: 0 0 0 3px rgba(52, 120, 246, 0.08);
+}
+
+
+/* ================= DROPDOWN ================= */
+
+.attendance-form-group select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    padding-right: 36px;
+    font-weight: 500;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+
+    cursor: pointer;
+}
+
+.attendance-form-group input[type="date"],
+.attendance-form-group input[type="time"] {
+    color-scheme: light;
+}
+
+
+/* ================= THÔNG BÁO TRONG FORM ================= */
+
+.attendance-form-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    padding: 13px 15px;
+    margin-top: 20px;
+
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 9px;
+}
+
+.attendance-form-notice svg {
+    width: 19px;
+    height: 19px;
+    color: #2563eb;
+    flex-shrink: 0;
+}
+
+.attendance-form-notice p {
+    color: #315580;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+
+/* ================= POPUP MÃ QR ================= */
+
+.attendance-qr-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.attendance-qr-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+
+    min-height: 230px;
+    padding: 25px;
+
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+
+    text-align: center;
+}
+
+.attendance-qr-placeholder > svg {
+    width: 95px;
+    height: 95px;
+    color: #94a3b8;
+    stroke-width: 1.2;
+}
+
+.attendance-qr-placeholder strong {
+    color: #334155;
+    font-size: 15px;
+}
+
+.attendance-qr-placeholder p {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.attendance-qr-content .attendance-form-notice {
+    margin-top: 0;
+}
+
+
+/* ================= POPUP VỊ TRÍ GPS ================= */
+
+#attendanceLocationForm > .attendance-full-button {
+    margin-top: 18px;
+}
+
+.attendance-location-feedback {
+    margin-top: 12px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.attendance-location-feedback:empty {
+    display: none;
+}
+
+.attendance-location-feedback.success {
+    color: #07845e;
+}
+
+.attendance-location-feedback.error {
+    color: #dc2626;
+}
+
+
+/* ================= POPUP GỬI NHẮC ================= */
+
+.attendance-reminder-summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    padding: 16px;
+    margin-bottom: 20px;
+
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+}
+
+.attendance-reminder-summary > svg {
+    width: 28px;
+    height: 28px;
+    color: #3478f6;
+    flex-shrink: 0;
+}
+
+.attendance-reminder-summary strong {
+    color: #2563eb;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.attendance-reminder-summary p {
+    margin-top: 6px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+
+/* ================= FOOTER POPUP ================= */
+
+.attendance-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+
+    padding: 15px 24px;
+    border-top: 1px solid #e2e8f0;
+    background: #ffffff;
+
+    flex-shrink: 0;
+}
+
+.attendance-modal-footer .btn {
+    min-height: 40px;
+    min-width: 95px;
+}
+
+.attendance-modal-footer .btn:disabled {
+    background: #e2e8f0;
+    border-color: #e2e8f0;
+    color: #94a3b8;
+    box-shadow: none;
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+
+/* ================= HỖ TRỢ BÀN PHÍM ================= */
+
+.attendance-workspace button:focus-visible,
+.attendance-stats button:focus-visible,
+.attendance-modal button:focus-visible,
+.attendance-header-actions button:focus-visible {
+    outline: 2px solid #3478f6;
+    outline-offset: 3px;
+}
+
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 1550px) {
+
+    .attendance-stat-card {
+        padding: 15px 12px;
+        gap: 9px;
+    }
+
+    .attendance-stat-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .attendance-stat-icon svg {
+        width: 21px;
+        height: 21px;
+    }
+
+    .attendance-stat-info strong {
+        font-size: 27px;
+    }
+
+    .attendance-workspace {
+        grid-template-columns: minmax(0, 1fr) 260px;
+        gap: 16px;
+    }
+
+    .attendance-list-panel,
+    .attendance-side-card {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 1250px) {
+
+    .attendance-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .attendance-workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .attendance-sidebar {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .attendance-search {
+        max-width: none;
+    }
+}
+
+@media (max-width: 900px) {
+
+    .attendance-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .attendance-sidebar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .attendance-header-actions {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .attendance-stats,
+    .attendance-sidebar,
+    .attendance-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .attendance-stat-card {
+        min-height: 85px;
+    }
+
+    .attendance-header-actions .btn {
+        flex: 1 1 45%;
+        font-size: 12px;
+    }
+
+    .attendance-list-panel,
+    .attendance-shifts-panel,
+    .attendance-side-card {
+        padding: 15px;
+    }
+
+    .attendance-search {
+        flex-basis: 100%;
+        min-width: 0;
+    }
+
+    .attendance-modal-overlay {
+        padding: 12px;
+    }
+
+    .attendance-modal-header,
+    .attendance-modal-body,
+    .attendance-modal-footer {
+        padding: 16px;
+    }
+
+    .attendance-modal-header h2 {
+        font-size: 19px;
+    }
+
+    .attendance-modal-footer .btn {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .attendance-modal {
+        animation: none;
+    }
+
+    .attendance-stat-card,
+    .attendance-form-group input,
+    .attendance-form-group select,
+    .attendance-form-group textarea {
+        transition: none;
+    }
+}
+/* ================= TỐI ƯU CA HÔM NAY ================= */
+
+.attendance-shifts-panel {
+    padding: 20px 24px;
+    margin-bottom: 20px;
+}
+
+.attendance-shift-summary {
+    margin-top: 14px;
+    padding: 10px 14px;
+}
+
+.attendance-shifts-empty {
+    min-height: 150px;
+    padding: 16px 10px 4px;
+}
+
+.attendance-empty-icon {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+}
+
+.attendance-empty-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.attendance-shifts-empty h3 {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.attendance-shifts-empty p {
+    margin-top: 6px;
+    margin-bottom: 12px;
+}
+
+.attendance-shifts-empty .btn {
+    min-height: 36px;
+    font-size: 13px;
+}
+/* ================= GIỜ VÀO VÀ GIỜ RA ================= */
+
+.attendance-time {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.attendance-time-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+.attendance-time-item svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    stroke-width: 1.8;
+}
+
+.attendance-time-item span {
+    color: #64748b;
+    min-width: 28px;
+}
+
+.attendance-time-item strong {
+    font-weight: 600;
+    color: #64748b;
+    font-variant-numeric: tabular-nums;
+}
+
+.attendance-time-item.check-in svg {
+    color: #07845e;
+}
+
+.attendance-time-item.check-out svg {
+    color: #d97706;
+}
+
+/* ================= DROPDOWN CHỌN NHÂN VIÊN ================= */
+
+.manual-employee-picker {
+    position: relative;
+    width: 100%;
+}
+
+.manual-employee-picker [hidden] {
+    display: none !important;
+}
+
+.manual-employee-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    width: 100%;
+    height: 42px;
+    padding: 0 13px;
+
+    background: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: #334155;
+
+    text-align: left;
+    cursor: pointer;
+}
+
+.manual-employee-trigger svg {
+    width: 16px;
+    height: 16px;
+    color: #64748b;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.manual-employee-trigger:hover,
+.manual-employee-trigger[aria-expanded="true"] {
+    border-color: #3478f6;
+}
+
+.manual-employee-trigger[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+
+/* Khung dropdown */
+
+.manual-employee-dropdown {
+    position: absolute;
+    top: calc(100% + 7px);
+    left: 0;
+    right: 0;
+    z-index: 100;
+
+    padding: 10px;
+
+    background: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 12px;
+
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+}
+
+/* Ô tìm kiếm */
+
+.manual-employee-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 0 12px;
+    margin-bottom: 8px;
+
+    border: 1px solid #dce3ed;
+    border-radius: 8px;
+    background: #f8fafc;
+}
+
+.manual-employee-search svg {
+    width: 18px;
+    height: 18px;
+    color: #64748b;
+    flex-shrink: 0;
+}
+
+.manual-employee-search input {
+    height: 38px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+}
+
+.manual-employee-search input:focus {
+    box-shadow: none;
+}
+
+/* Danh sách nhân viên */
+
+.manual-employee-options {
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.manual-employee-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    padding: 10px;
+
+    background: #ffffff;
+    border: none;
+    border-radius: 8px;
+
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.manual-employee-option:hover,
+.manual-employee-option.selected {
+    background: #eff6ff;
+}
+
+/* Avatar */
+
+.manual-option-avatar {
+    display: grid;
+    place-items: center;
+
+    width: 36px;
+    height: 36px;
+
+    border-radius: 50%;
+    background: #eaf1ff;
+    color: #3478f6;
+
+    flex-shrink: 0;
+}
+
+.manual-option-avatar svg {
+    width: 19px;
+    height: 19px;
+}
+
+/* Tên và mã nhân viên */
+
+.manual-option-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+}
+
+.manual-option-info strong {
+    font-size: 13px;
+    font-weight: 600;
+    color: #17243a;
+}
+
+.manual-option-info small {
+    font-size: 11px;
+    color: #64748b;
+}
+
+/* Dấu tích nhân viên đã chọn */
+
+.manual-option-check {
+    width: 17px;
+    height: 17px;
+    color: #3478f6;
+    visibility: hidden;
+}
+
+.manual-employee-option.selected .manual-option-check {
+    visibility: visible;
+}
+
+#manualEmployeeEmpty {
+    padding: 20px 10px;
+    text-align: center;
+    font-size: 13px;
+    color: #64748b;
+}
+
+/* ================= BẢN ĐỒ CHẤM CÔNG GPS ================= */
+
+.attendance-map-section {
+    margin-top: 20px;
+}
+
+.attendance-map-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.attendance-map-heading strong {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+}
+
+#mapRadiusLabel {
+    padding: 6px 12px;
+    background: #eaf1ff;
+    color: #2563eb;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+#attendanceMap {
+    width: 100%;
+    height: 300px;
+    border: 1px solid #dce3ed;
+    border-radius: 12px;
+    background: #f1f5f9;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.attendance-map-hint {
+    margin-top: 10px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+#attendanceLocationModal .attendance-modal {
+    max-width: 850px;
+}
+
+#attendanceMap .leaflet-control-attribution {
+    font-size: 10px;
+}
+
+@media (max-width: 600px) {
+    #attendanceMap {
+        height: 240px;
+    }
+}

@@ -1,0 +1,1713 @@
+
+/* ================= NEXHRM - BẢNG CÔNG ================= */
+
+/* ================= THANH CÔNG CỤ ================= */
+
+.timesheet-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.timesheet-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.timesheet-actions .btn {
+    min-height: 42px;
+    font-weight: 600;
+}
+
+.timesheet-actions .btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+
+/* ================= CHỌN THÁNG ================= */
+
+.timesheet-period {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+
+    background: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.timesheet-period > button {
+    display: grid;
+    place-items: center;
+
+    width: 42px;
+    height: 44px;
+
+    background: transparent;
+    border: none;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.timesheet-period > button:hover {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.timesheet-period > button svg {
+    width: 18px;
+    height: 18px;
+}
+
+.timesheet-period-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    min-width: 190px;
+    padding: 0 14px;
+    height: 44px;
+
+    border-left: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+}
+
+.timesheet-period-label > svg {
+    width: 18px;
+    height: 18px;
+    color: #3478f6;
+}
+
+.timesheet-period-label strong {
+    font-size: 14px;
+    font-weight: 600;
+    color: #17243a;
+    white-space: nowrap;
+}
+
+#currentMonthBadge {
+    padding: 4px 8px;
+    background: #eaf1ff;
+    color: #2563eb;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+#currentMonthBadge[hidden] {
+    display: none !important;
+}
+
+
+/* ================= DROPDOWN XUẤT DỮ LIỆU ================= */
+
+.timesheet-export-wrapper {
+    position: relative;
+}
+
+.timesheet-export-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 50;
+
+    min-width: 190px;
+    padding: 7px;
+
+    background: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 11px;
+
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+}
+
+.timesheet-export-menu[hidden] {
+    display: none !important;
+}
+
+.timesheet-export-menu button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    width: 100%;
+    padding: 12px;
+
+    background: transparent;
+    border: none;
+    border-radius: 7px;
+
+    color: #334155;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+}
+
+.timesheet-export-menu button:hover:not(:disabled) {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.timesheet-export-menu button:disabled {
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.timesheet-export-menu svg {
+    width: 17px;
+    height: 17px;
+}
+
+
+/* ================= TRẠNG THÁI KỲ CÔNG ================= */
+
+.timesheet-period-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    padding: 13px 17px;
+    margin-bottom: 22px;
+
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+}
+
+.timesheet-period-status-info {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    color: #315580;
+    font-size: 13px;
+}
+
+.timesheet-period-status-info svg {
+    width: 19px;
+    height: 19px;
+    color: #2563eb;
+    flex-shrink: 0;
+}
+
+.timesheet-period-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 7px 11px;
+
+    background: #fff2e2;
+    color: #b7791f;
+    border-radius: 30px;
+
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.timesheet-period-badge svg {
+    width: 14px;
+    height: 14px;
+}
+
+
+/* ================= THẺ THỐNG KÊ ================= */
+
+.timesheet-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.timesheet-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    min-width: 0;
+    min-height: 125px;
+    padding: 20px;
+
+    background: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 14px;
+
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.025);
+}
+
+.timesheet-stat-icon {
+    display: grid;
+    place-items: center;
+
+    width: 52px;
+    height: 52px;
+    border-radius: 13px;
+    flex-shrink: 0;
+}
+
+.timesheet-stat-icon svg {
+    width: 26px;
+    height: 26px;
+    stroke-width: 1.8;
+}
+
+.timesheet-stat-icon.blue {
+    background: #eaf1ff;
+    color: #2563eb;
+}
+
+.timesheet-stat-icon.green {
+    background: #e6f8ef;
+    color: #07845e;
+}
+
+.timesheet-stat-icon.orange {
+    background: #fff2e2;
+    color: #d97706;
+}
+
+.timesheet-stat-icon.purple {
+    background: #f1eaff;
+    color: #8054d9;
+}
+
+.timesheet-stat-info {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.timesheet-stat-info span {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.timesheet-stat-info strong {
+    color: #17243a;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.timesheet-stat-info small {
+    color: #8491a5;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+
+/* ================= KHUNG BẢNG CÔNG ================= */
+
+.timesheet-panel {
+    min-width: 0;
+    padding: 24px;
+}
+
+.timesheet-tab-content[hidden] {
+    display: none !important;
+}
+
+
+/* ================= THANH TAB ================= */
+
+.timesheet-tabs {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+
+    margin-bottom: 24px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.timesheet-tab {
+    padding: 12px 2px 16px;
+
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+
+    color: #64748b;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    white-space: nowrap;
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.timesheet-tab:hover {
+    color: #3478f6;
+}
+
+.timesheet-tab.active {
+    color: #2563eb;
+    border-bottom-color: #3478f6;
+}
+
+
+/* ================= TIÊU ĐỀ DANH SÁCH ================= */
+
+.timesheet-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.timesheet-list-title h3 {
+    color: #17243a;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.timesheet-list-title p {
+    margin-top: 6px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+
+/* ================= BỘ LỌC ================= */
+
+.timesheet-filters {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.timesheet-filter {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    height: 42px;
+    min-width: 125px;
+    padding: 0 34px 0 14px;
+
+    background-color: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 9px;
+
+    color: #17243a;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+
+    outline: none;
+    cursor: pointer;
+}
+
+.timesheet-filter:hover,
+.timesheet-filter:focus {
+    border-color: #3478f6;
+}
+
+
+/* ================= TÌM KIẾM ================= */
+
+.timesheet-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    width: 260px;
+    height: 42px;
+    padding: 0 13px;
+
+    background: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 9px;
+}
+
+.timesheet-search svg {
+    width: 18px;
+    height: 18px;
+    color: #8491a5;
+    flex-shrink: 0;
+}
+
+.timesheet-search input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+
+    border: none;
+    outline: none;
+    background: transparent;
+
+    color: #334155;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.timesheet-search input::placeholder {
+    color: #94a3b8;
+}
+
+.timesheet-search:focus-within {
+    border-color: #3478f6;
+    box-shadow: 0 0 0 3px rgba(52, 120, 246, 0.08);
+}
+
+
+/* ================= BẢNG TỔNG HỢP THÁNG ================= */
+
+.timesheet-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.timesheet-monthly-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+}
+
+.timesheet-monthly-table thead {
+    background: #f5f7fb;
+}
+
+.timesheet-monthly-table th {
+    padding: 16px 12px;
+
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.timesheet-monthly-table th:first-child {
+    text-align: left;
+    border-radius: 8px 0 0 8px;
+}
+
+.timesheet-monthly-table th:last-child {
+    border-radius: 0 8px 8px 0;
+}
+
+.timesheet-monthly-table td {
+    padding: 17px 12px;
+    border-bottom: 1px solid #edf0f5;
+
+    color: #334155;
+    font-size: 13px;
+    text-align: center;
+    vertical-align: middle;
+    font-variant-numeric: tabular-nums;
+}
+
+.timesheet-monthly-table td:first-child {
+    text-align: left;
+}
+
+.timesheet-monthly-row:hover {
+    background: #f8faff;
+}
+
+.timesheet-monthly-table tr[hidden] {
+    display: none !important;
+}
+
+
+/* ================= THÔNG TIN NHÂN VIÊN ================= */
+
+.timesheet-employee {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.timesheet-avatar {
+    display: grid;
+    place-items: center;
+
+    width: 38px;
+    height: 38px;
+
+    background: #eaf1ff;
+    color: #3478f6;
+    border-radius: 50%;
+
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.timesheet-monthly-row:nth-child(4n+2) .timesheet-avatar {
+    background: #e6f8ef;
+    color: #07845e;
+}
+
+.timesheet-monthly-row:nth-child(4n+3) .timesheet-avatar {
+    background: #fff2e2;
+    color: #d97706;
+}
+
+.timesheet-monthly-row:nth-child(4n+4) .timesheet-avatar {
+    background: #f1eaff;
+    color: #8054d9;
+}
+
+.timesheet-employee strong,
+.timesheet-daily-employee strong {
+    display: block;
+    color: #17243a;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.timesheet-employee small,
+.timesheet-daily-employee small {
+    display: block;
+    margin-top: 5px;
+    color: #8491a5;
+    font-size: 11px;
+}
+
+
+/* ================= TRẠNG THÁI XÁC NHẬN ================= */
+
+.timesheet-confirm-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 7px 11px;
+    border-radius: 30px;
+
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.timesheet-confirm-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.timesheet-confirm-status.unavailable {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.timesheet-confirm-status.pending {
+    background: #fff2e2;
+    color: #b7791f;
+}
+
+.timesheet-confirm-status.confirmed {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+
+/* ================= NÚT XEM CHI TIẾT ================= */
+
+.timesheet-detail-button {
+    display: inline-grid;
+    place-items: center;
+
+    width: 34px;
+    height: 34px;
+
+    background: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 8px;
+
+    color: #64748b;
+    cursor: pointer;
+}
+
+.timesheet-detail-button svg {
+    width: 17px;
+    height: 17px;
+}
+
+.timesheet-detail-button:hover {
+    background: #eff6ff;
+    border-color: #b6cef9;
+    color: #3478f6;
+}
+
+
+/* ================= CHÚ THÍCH NGÀY CÔNG ================= */
+
+.timesheet-legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+
+    padding: 14px;
+    margin-bottom: 18px;
+
+    background: #f8fafc;
+    border: 1px solid #edf0f5;
+    border-radius: 10px;
+}
+
+.timesheet-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.work-code {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 28px;
+    height: 25px;
+    padding: 0 5px;
+    border-radius: 6px;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.work-code.full {
+    background: #e6f8ef;
+    color: #07845e;
+}
+
+.work-code.half {
+    background: #fff2e2;
+    color: #b7791f;
+}
+
+.work-code.leave {
+    background: #eaf1ff;
+    color: #2563eb;
+}
+
+.work-code.holiday {
+    background: #f1eaff;
+    color: #8054d9;
+}
+
+.work-code.business {
+    background: #dff4f5;
+    color: #0891b2;
+}
+
+.work-code.absent {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.work-code.unpaid {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.work-code.off {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.work-code.unknown {
+    background: #f5f7fb;
+    color: #94a3b8;
+}
+
+.work-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.work-dot.late {
+    background: #dc2626;
+}
+
+.work-dot.overtime {
+    background: #8054d9;
+}
+
+.work-dot.early {
+    background: #ea580c;
+}
+
+
+/* ================= BẢNG CHI TIẾT TỪNG NGÀY ================= */
+
+.timesheet-daily-wrapper {
+    position: relative;
+    isolation: isolate;
+
+    width: 100%;
+    max-height: 620px;
+
+    overflow: auto;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.timesheet-daily-table {
+    width: max-content;
+    min-width: 100%;
+
+    border-collapse: separate;
+    border-spacing: 0;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.timesheet-daily-table th,
+.timesheet-daily-table td {
+    box-sizing: border-box;
+
+    border-right: 1px solid #e9edf3;
+    border-bottom: 1px solid #e9edf3;
+
+    text-align: center;
+    vertical-align: middle;
+}
+
+.timesheet-daily-table th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+
+    height: 54px;
+    padding: 8px 5px;
+
+    background: #f5f7fb;
+    color: #64748b;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.timesheet-daily-table td {
+    height: 54px;
+    padding: 5px;
+    background: #ffffff;
+}
+
+.timesheet-daily-table tr[hidden] {
+    display: none !important;
+}
+
+
+/* ================= CỐ ĐỊNH CỘT NHÂN VIÊN ================= */
+
+.timesheet-daily-table .sticky-employee {
+    position: sticky;
+    left: 0;
+    z-index: 4;
+
+    width: 185px;
+    min-width: 185px;
+    max-width: 185px;
+
+    padding: 12px 14px;
+    text-align: left;
+    background: #ffffff;
+
+    box-shadow: 3px 0 6px rgba(15, 23, 42, 0.035);
+}
+
+.timesheet-daily-table th.sticky-employee {
+    top: 0;
+    z-index: 6;
+    background: #f5f7fb;
+}
+
+
+/* ================= CỐ ĐỊNH CỘT TỔNG CÔNG ================= */
+
+.timesheet-daily-table .sticky-total {
+    position: sticky;
+    right: 0;
+    z-index: 4;
+
+    width: 68px;
+    min-width: 68px;
+
+    background: #ffffff;
+    color: #17243a;
+    font-size: 13px;
+    font-weight: 700;
+
+    box-shadow: -3px 0 6px rgba(15, 23, 42, 0.035);
+}
+
+.timesheet-daily-table th.sticky-total {
+    top: 0;
+    z-index: 6;
+    background: #f5f7fb;
+    font-size: 11px;
+}
+
+
+/* ================= CỘT NGÀY ================= */
+
+.timesheet-day-header,
+.timesheet-day-cell {
+    width: 40px;
+    min-width: 40px;
+    max-width: 40px;
+}
+
+.timesheet-day-header .day-weekday {
+    display: block;
+    margin-bottom: 5px;
+
+    color: #8491a5;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.timesheet-day-header .day-number {
+    display: block;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+/* ================= THỨ BẢY VÀ CHỦ NHẬT ================= */
+
+.timesheet-daily-table th.weekend {
+    background: #eaf0f6;
+}
+
+.timesheet-daily-table td.weekend {
+    background: #f5f7fa;
+}
+
+
+/* ================= ĐÁNH DẤU NGÀY HIỆN TẠI ================= */
+
+.timesheet-daily-table th.today {
+    background: #eaf1ff;
+    color: #2563eb;
+}
+
+.timesheet-day-header.today .day-number {
+    display: grid;
+    place-items: center;
+
+    width: 25px;
+    height: 25px;
+    margin: 0 auto;
+
+    background: #3478f6;
+    color: #ffffff;
+    border-radius: 50%;
+}
+
+.timesheet-daily-table td.today {
+    background: #f0f5ff;
+    box-shadow:
+        inset 1px 0 #b6cef9,
+        inset -1px 0 #b6cef9;
+}
+
+
+/* ================= Ô CÔNG TỪNG NGÀY ================= */
+
+.timesheet-day-cell {
+    position: relative;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.timesheet-day-cell:hover {
+    background: #eaf1ff !important;
+    box-shadow: inset 0 0 0 1px #3478f6;
+}
+
+.timesheet-cell-button {
+    display: grid;
+    place-items: center;
+
+    width: 100%;
+    min-height: 34px;
+
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+
+    color: #94a3b8;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.timesheet-cell-button:hover {
+    color: #2563eb;
+}
+
+.timesheet-cell-markers {
+    position: absolute;
+    right: 3px;
+    top: 3px;
+
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.timesheet-cell-markers .work-dot {
+    width: 5px;
+    height: 5px;
+}
+
+
+/* ================= THANH CUỘN ================= */
+
+.timesheet-daily-wrapper::-webkit-scrollbar,
+.timesheet-table-wrapper::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.timesheet-daily-wrapper::-webkit-scrollbar-track,
+.timesheet-table-wrapper::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+.timesheet-daily-wrapper::-webkit-scrollbar-thumb,
+.timesheet-table-wrapper::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+.timesheet-daily-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+
+/* ================= TRẠNG THÁI TRỐNG ================= */
+
+.timesheet-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    min-height: 190px;
+    padding: 25px;
+    text-align: center;
+}
+
+.timesheet-empty-state[hidden] {
+    display: none !important;
+}
+
+.timesheet-empty-state > svg {
+    width: 38px;
+    height: 38px;
+    color: #3478f6;
+    stroke-width: 1.6;
+}
+
+.timesheet-empty-state h3 {
+    color: #334155;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.timesheet-empty-state p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* ================= FOOTER BẢNG ================= */
+
+.timesheet-table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    padding-top: 18px;
+
+    color: #64748b;
+    font-size: 12px;
+}
+
+
+/* ================= POPUP DÙNG CHUNG ================= */
+
+.timesheet-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+}
+
+.timesheet-modal-overlay[hidden] {
+    display: none !important;
+}
+
+body.timesheet-modal-open {
+    overflow: hidden;
+}
+
+.timesheet-modal {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 760px;
+    max-height: 94vh;
+
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+
+    box-shadow: 0 25px 70px rgba(15, 23, 42, 0.25);
+
+    animation: timesheetModalIn 0.2s ease;
+}
+
+.timesheet-modal-small {
+    max-width: 520px;
+}
+
+@keyframes timesheetModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* ================= HEADER POPUP ================= */
+
+.timesheet-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    padding: 22px 24px;
+    border-bottom: 1px solid #e2e8f0;
+    flex-shrink: 0;
+}
+
+.timesheet-modal-eyebrow {
+    margin-bottom: 8px;
+
+    color: #3478f6;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+}
+
+.timesheet-modal-header h2 {
+    margin-bottom: 7px;
+
+    color: #17243a;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.timesheet-modal-header p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.timesheet-modal-close {
+    display: grid;
+    place-items: center;
+
+    width: 36px;
+    height: 36px;
+    padding: 0;
+
+    background: #f1f5f9;
+    border: none;
+    border-radius: 8px;
+
+    color: #64748b;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.timesheet-modal-close svg {
+    width: 20px;
+    height: 20px;
+}
+
+.timesheet-modal-close:hover {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+
+/* ================= BODY POPUP ================= */
+
+.timesheet-modal-body {
+    min-height: 0;
+    padding: 22px 24px;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.timesheet-modal-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.timesheet-modal-body::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+.timesheet-modal-body > .timesheet-form-group,
+#importTimesheetForm > .timesheet-form-group {
+    margin-bottom: 18px;
+}
+
+
+/* ================= FORM NHẬP LIỆU ================= */
+
+.timesheet-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.timesheet-form-grid .full-width {
+    grid-column: 1 / -1;
+}
+
+.timesheet-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.timesheet-form-group label {
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.timesheet-form-group .required {
+    color: #dc2626;
+}
+
+.timesheet-form-group input,
+.timesheet-form-group select,
+.timesheet-form-group textarea {
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 13px;
+
+    background-color: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 9px;
+
+    color: #334155;
+    font-family: inherit;
+    font-size: 13px;
+
+    outline: none;
+    transition: 0.15s ease;
+}
+
+.timesheet-form-group textarea {
+    height: auto;
+    min-height: 90px;
+    padding: 12px 13px;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+.timesheet-form-group input::placeholder,
+.timesheet-form-group textarea::placeholder {
+    color: #94a3b8;
+}
+
+.timesheet-form-group input:focus,
+.timesheet-form-group select:focus,
+.timesheet-form-group textarea:focus {
+    border-color: #3478f6;
+    box-shadow: 0 0 0 3px rgba(52, 120, 246, 0.08);
+}
+
+.timesheet-form-group input[readonly] {
+    background: #f5f7fb;
+    color: #64748b;
+    cursor: default;
+}
+
+
+/* ================= DROPDOWN FORM ================= */
+
+.timesheet-form-group select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    padding-right: 36px;
+    font-weight: 500;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+
+    cursor: pointer;
+}
+
+.timesheet-form-group input[type="date"],
+.timesheet-form-group input[type="time"] {
+    color-scheme: light;
+}
+
+
+/* ================= NHẬP CÔNG TỪ FILE ================= */
+
+.timesheet-upload-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    min-height: 150px;
+    padding: 20px;
+
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 11px;
+
+    text-align: center;
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.timesheet-upload-area:hover {
+    background: #eff6ff;
+    border-color: #3478f6;
+}
+
+.timesheet-upload-area svg {
+    width: 35px;
+    height: 35px;
+    color: #3478f6;
+    stroke-width: 1.7;
+}
+
+.timesheet-upload-area strong {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.timesheet-upload-area span {
+    color: #8491a5;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.timesheet-upload-area input[hidden] {
+    display: none !important;
+}
+
+#timesheetImportFileName {
+    color: #07845e;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+#timesheetImportFileName:empty {
+    display: none;
+}
+
+
+/* ================= NGUỒN DỮ LIỆU TỔNG HỢP ================= */
+
+.timesheet-source-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.timesheet-source-list > div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 14px;
+
+    background: #f5f7fb;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+
+    color: #334155;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.timesheet-source-list svg {
+    width: 20px;
+    height: 20px;
+    color: #3478f6;
+}
+
+
+/* ================= THÔNG BÁO TRONG FORM ================= */
+
+.timesheet-form-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    padding: 14px 16px;
+    margin-top: 20px;
+
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 9px;
+}
+
+.timesheet-form-notice svg {
+    width: 19px;
+    height: 19px;
+    color: #2563eb;
+    flex-shrink: 0;
+}
+
+.timesheet-form-notice p {
+    color: #315580;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+
+/* ================= POPUP CHỐT KỲ ================= */
+
+.timesheet-lock-icon {
+    display: grid;
+    place-items: center;
+
+    width: 66px;
+    height: 66px;
+    margin: 0 auto 20px;
+
+    background: #fff2e2;
+    color: #d97706;
+    border-radius: 16px;
+}
+
+.timesheet-lock-icon svg {
+    width: 32px;
+    height: 32px;
+    stroke-width: 1.7;
+}
+
+.timesheet-lock-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 16px;
+    margin-top: 18px;
+
+    background: #fff9ef;
+    border: 1px solid #f6dfb8;
+    border-radius: 10px;
+}
+
+.timesheet-lock-warning > svg {
+    width: 22px;
+    height: 22px;
+    color: #d97706;
+    flex-shrink: 0;
+}
+
+.timesheet-lock-warning strong {
+    color: #a16207;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.timesheet-lock-warning p {
+    margin-top: 8px;
+    color: #92621b;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+
+/* ================= LỊCH SỬ HIỆU CHỈNH ================= */
+
+.timesheet-history-title {
+    margin-top: 18px;
+    margin-bottom: 14px;
+
+    color: #17243a;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.timesheet-history-empty {
+    padding: 18px;
+
+    background: #f5f7fb;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+
+    color: #64748b;
+    font-size: 13px;
+}
+
+
+/* ================= FOOTER POPUP ================= */
+
+.timesheet-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+
+    padding: 16px 24px;
+
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    flex-shrink: 0;
+}
+
+.timesheet-modal-footer .btn {
+    min-height: 42px;
+    min-width: 95px;
+}
+
+.timesheet-modal-footer .btn:disabled {
+    background: #e2e8f0;
+    border-color: #e2e8f0;
+    color: #94a3b8;
+    box-shadow: none;
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+
+/* ================= HỖ TRỢ BÀN PHÍM ================= */
+
+.timesheet-panel button:focus-visible,
+.timesheet-toolbar button:focus-visible,
+.timesheet-modal button:focus-visible {
+    outline: 2px solid #3478f6;
+    outline-offset: 2px;
+}
+
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 1500px) {
+
+    .timesheet-stats {
+        gap: 14px;
+    }
+
+    .timesheet-stat-card {
+        padding: 16px;
+        gap: 12px;
+    }
+
+    .timesheet-stat-icon {
+        width: 44px;
+        height: 44px;
+    }
+
+    .timesheet-stat-info strong {
+        font-size: 28px;
+    }
+
+    .timesheet-search {
+        width: 220px;
+    }
+
+    .timesheet-actions {
+        gap: 8px;
+    }
+}
+
+@media (max-width: 1200px) {
+
+    .timesheet-actions {
+        justify-content: flex-start;
+    }
+
+    .timesheet-filters {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .timesheet-search {
+        flex: 1 1 200px;
+    }
+
+    .timesheet-daily-table .sticky-employee {
+        width: 160px;
+        min-width: 160px;
+        max-width: 160px;
+    }
+}
+
+@media (max-width: 1000px) {
+
+    .timesheet-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .timesheet-panel {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .timesheet-stats,
+    .timesheet-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .timesheet-stat-card {
+        min-height: 90px;
+    }
+
+    .timesheet-toolbar,
+    .timesheet-actions {
+        width: 100%;
+    }
+
+    .timesheet-actions > .btn,
+    .timesheet-export-wrapper {
+        flex: 1 1 45%;
+    }
+
+    .timesheet-export-wrapper > .btn {
+        width: 100%;
+    }
+
+    .timesheet-filter {
+        flex: 1 1 40%;
+        min-width: 0;
+    }
+
+    .timesheet-search {
+        flex-basis: 100%;
+        width: 100%;
+    }
+
+    .timesheet-panel {
+        padding: 14px;
+    }
+
+    .timesheet-daily-table .sticky-employee {
+        width: 130px;
+        min-width: 130px;
+        max-width: 130px;
+    }
+
+    .timesheet-daily-table .sticky-total {
+        width: 50px;
+        min-width: 50px;
+    }
+
+    .timesheet-modal-overlay {
+        padding: 12px;
+    }
+
+    .timesheet-modal-header,
+    .timesheet-modal-body,
+    .timesheet-modal-footer {
+        padding: 16px;
+    }
+
+    .timesheet-modal-header h2 {
+        font-size: 19px;
+    }
+
+    .timesheet-modal-footer .btn {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .timesheet-modal {
+        animation: none;
+    }
+
+    .timesheet-tab,
+    .timesheet-day-cell {
+        transition: none;
+    }
+}

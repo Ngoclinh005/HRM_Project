@@ -1,0 +1,1350 @@
+
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Đơn từ | NexHrm{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'dashboard/css/requests.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- ================= TIÊU ĐỀ TRANG ================= -->
+
+<div class="page-heading">
+
+    <div>
+        <div class="breadcrumb">NEXHRM / CHẤM CÔNG</div>
+
+        <h1>Quản lý đơn từ</h1>
+
+        <p>Quản lý, gửi đơn và xét duyệt đơn từ của nhân viên.</p>
+    </div>
+
+    <button type="button"
+            class="btn btn-primary"
+            id="openRequestModal">
+
+        <i data-lucide="plus"></i>
+        Gửi đơn
+
+    </button>
+
+</div>
+
+
+<!-- ================= THỐNG KÊ ĐƠN TỪ ================= -->
+
+<section class="request-stats">
+
+    <button type="button"
+            class="request-stat-card active"
+            data-status="all">
+
+        <div class="request-stat-icon blue">
+            <i data-lucide="files"></i>
+        </div>
+
+        <div class="request-stat-info">
+            <span>Tổng đơn từ</span>
+            <strong id="totalRequestCount">0</strong>
+            <small>Tất cả đơn trong phạm vi</small>
+        </div>
+
+    </button>
+
+    <button type="button"
+            class="request-stat-card"
+            data-status="pending">
+
+        <div class="request-stat-icon orange">
+            <i data-lucide="clock"></i>
+        </div>
+
+        <div class="request-stat-info">
+            <span>Chờ duyệt</span>
+            <strong id="pendingRequestCount">0</strong>
+            <small>Đang chờ xử lý</small>
+        </div>
+
+    </button>
+
+    <button type="button"
+            class="request-stat-card"
+            data-status="approved">
+
+        <div class="request-stat-icon green">
+            <i data-lucide="circle-check"></i>
+        </div>
+
+        <div class="request-stat-info">
+            <span>Đã duyệt</span>
+            <strong id="approvedRequestCount">0</strong>
+            <small>Đơn đã được phê duyệt</small>
+        </div>
+
+    </button>
+
+    <button type="button"
+            class="request-stat-card"
+            data-status="rejected">
+
+        <div class="request-stat-icon red">
+            <i data-lucide="circle-x"></i>
+        </div>
+
+        <div class="request-stat-info">
+            <span>Từ chối</span>
+            <strong id="rejectedRequestCount">0</strong>
+            <small>Đơn không được phê duyệt</small>
+        </div>
+
+    </button>
+
+</section>
+
+
+<!-- ================= KHU VỰC QUẢN LÝ ĐƠN ================= -->
+
+<section class="panel request-panel">
+
+    <!-- THANH TAB -->
+
+    <div class="request-tabs">
+
+        <button type="button"
+                class="request-tab active"
+                data-tab="all">
+
+            Tất cả đơn từ
+
+            <span class="request-tab-count">0</span>
+
+        </button>
+
+        <button type="button"
+                class="request-tab"
+                data-tab="pending">
+
+            Chờ tôi duyệt
+
+            <span class="request-tab-count">
+                {{ pending_request_count }}
+            </span>
+
+        </button>
+
+        <button type="button"
+                class="request-tab"
+                data-tab="mine">
+
+            Đơn của tôi
+
+            <span class="request-tab-count">
+                {{ my_request_count }}
+            </span>
+
+        </button>
+
+        <button type="button"
+                class="request-tab"
+                data-tab="holidays">
+
+            Lịch nghỉ công ty
+
+        </button>
+
+        <button type="button"
+                class="request-tab"
+                data-tab="balance">
+
+            Số dư phép
+
+        </button>
+
+    </div>
+
+
+    <!-- ================= DANH SÁCH ĐƠN ================= -->
+
+    <div class="request-tab-content"
+         id="requestListContent">
+
+        <div class="request-list-header">
+
+            <div class="request-list-title">
+
+                <h3 id="requestListTitle">
+                    Danh sách đơn từ
+                </h3>
+
+                <p id="requestResultCount">
+                    0 kết quả phù hợp
+                </p>
+
+            </div>
+
+            <div class="request-toolbar">
+
+                <!-- LOẠI ĐƠN -->
+
+                <select class="request-filter"
+                        id="requestTypeFilter"
+                        aria-label="Lọc loại đơn">
+
+                    <option value="">Loại đơn</option>
+                    <option value="leave">Nghỉ phép</option>
+                    <option value="unpaid">Nghỉ không lương</option>
+                    <option value="business">Công tác</option>
+                    <option value="attendance">Bổ sung chấm công</option>
+                    <option value="late">Đi muộn / Về sớm</option>
+                    <option value="remote">Làm việc từ xa</option>
+                    <option value="overtime">Tăng ca</option>
+                    <option value="shift">Đổi ca</option>
+
+                </select>
+
+
+                <!-- PHÒNG BAN -->
+
+                <select class="request-filter"
+                        id="requestDepartmentFilter"
+                        aria-label="Lọc phòng ban">
+
+                    <option value="">Phòng ban</option>
+                    <option value="Phòng ban chung">Phòng ban chung</option>
+                    <option value="Nhân sự">Nhân sự</option>
+                    <option value="Kỹ thuật">Kỹ thuật</option>
+                    <option value="Kinh doanh">Kinh doanh</option>
+                    <option value="Kế toán">Kế toán</option>
+                    <option value="Vận hành">Vận hành</option>
+                    <option value="Marketing">Marketing</option>
+
+                </select>
+
+
+                <!-- TRẠNG THÁI -->
+
+                <select class="request-filter"
+                        id="requestStatusFilter"
+                        aria-label="Lọc trạng thái">
+
+                    <option value="">Trạng thái</option>
+                    <option value="pending">Chờ duyệt</option>
+                    <option value="approved">Đã duyệt</option>
+                    <option value="rejected">Từ chối</option>
+                    <option value="cancelled">Đã hủy</option>
+
+                </select>
+
+
+                <!-- THỜI GIAN -->
+
+                <select class="request-filter"
+                        id="requestDateFilter"
+                        aria-label="Lọc thời gian">
+
+                    <option value="">Thời gian</option>
+                    <option value="today">Hôm nay</option>
+                    <option value="week">Tuần này</option>
+                    <option value="month">Tháng này</option>
+                    <option value="year">Năm nay</option>
+
+                </select>
+
+
+                <!-- TÌM KIẾM -->
+
+                <div class="request-search">
+
+                    <i data-lucide="search"></i>
+
+                    <input type="search"
+                           id="requestSearchInput"
+                           placeholder="Tìm tên, mã nhân viên..."
+                           aria-label="Tìm kiếm đơn từ"
+                           autocomplete="off">
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================= BẢNG ĐƠN TỪ ================= -->
+
+        <div class="request-table-wrapper">
+
+            <table class="request-table">
+
+                <thead>
+
+                    <tr>
+                        <th>NHÂN VIÊN</th>
+                        <th>LOẠI ĐƠN</th>
+                        <th>THỜI GIAN</th>
+                        <th>LÝ DO</th>
+                        <th>TRẠNG THÁI</th>
+                        <th>THAO TÁC</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="requestTableBody">
+
+                    <tr id="requestEmptyRow">
+
+                        <td colspan="6">
+
+                            <div class="request-empty-state">
+
+                                <div class="request-empty-icon">
+                                    <i data-lucide="clipboard-list"></i>
+                                </div>
+
+                                <h3 id="requestEmptyTitle">
+                                    Chưa có đơn từ nào
+                                </h3>
+
+                                <p id="requestEmptyDescription">
+                                    Các đơn từ của nhân viên sẽ được hiển thị tại đây.
+                                </p>
+
+                                <button type="button"
+                                        class="btn btn-primary"
+                                        id="createFirstRequest">
+
+                                    <i data-lucide="plus"></i>
+                                    Gửi đơn đầu tiên
+
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- PHÂN TRANG -->
+
+        <div class="request-table-footer">
+
+            <span id="requestVisibleCount">
+                Hiển thị 0 đơn từ
+            </span>
+
+            <div class="request-pagination">
+
+                <button type="button"
+                        class="request-page-button"
+                        aria-label="Trang trước"
+                        disabled>
+
+                    <i data-lucide="chevron-left"></i>
+
+                </button>
+
+                <span class="request-page-button active">
+                    1
+                </span>
+
+                <button type="button"
+                        class="request-page-button"
+                        aria-label="Trang sau"
+                        disabled>
+
+                    <i data-lucide="chevron-right"></i>
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= LỊCH NGHỈ CÔNG TY ================= -->
+
+    <div class="request-tab-content"
+         id="requestHolidayContent"
+         hidden>
+
+        <div class="request-section-header">
+
+            <div>
+
+                <h3>Lịch nghỉ công ty</h3>
+
+                <p>Quản lý ngày nghỉ lễ và ngày nghỉ nội bộ.</p>
+
+            </div>
+
+            <div class="request-section-actions">
+
+                <select class="request-filter"
+                        id="holidayYear"
+                        aria-label="Năm nghỉ lễ">
+
+                    <option value="{{ today.year }}">
+                        Năm {{ today.year }}
+                    </option>
+
+                </select>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        id="openHolidayModal">
+
+                    <i data-lucide="plus"></i>
+                    Thêm ngày nghỉ
+
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="request-table-wrapper">
+
+            <table class="request-table">
+
+                <thead>
+
+                    <tr>
+                        <th>TÊN NGÀY NGHỈ</th>
+                        <th>TỪ NGÀY</th>
+                        <th>ĐẾN NGÀY</th>
+                        <th>LOẠI NGÀY NGHỈ</th>
+                        <th>THAO TÁC</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+
+                        <td colspan="5">
+
+                            <div class="request-empty-state">
+
+                                <div class="request-empty-icon">
+                                    <i data-lucide="calendar-days"></i>
+                                </div>
+
+                                <h3>Chưa thiết lập lịch nghỉ</h3>
+
+                                <p>
+                                    Các ngày nghỉ lễ và ngày nghỉ công ty
+                                    sẽ được hiển thị tại đây.
+                                </p>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= SỐ DƯ PHÉP ================= -->
+
+    <div class="request-tab-content"
+         id="requestBalanceContent"
+         hidden>
+
+        <div class="request-section-header">
+
+            <div>
+
+                <h3>Số dư phép năm</h3>
+
+                <p>Theo dõi số ngày phép của bạn.</p>
+
+            </div>
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    id="openLeavePolicyModal">
+
+                <i data-lucide="settings"></i>
+                Thiết lập ngày phép
+
+            </button>
+
+        </div>
+
+        <div class="leave-balance-grid">
+
+            <div class="leave-balance-card blue">
+
+                <span>Phép được cấp</span>
+
+                <strong>--</strong>
+
+                <small>Ngày phép trong năm</small>
+
+            </div>
+
+            <div class="leave-balance-card orange">
+
+                <span>Phép đã sử dụng</span>
+
+                <strong>--</strong>
+
+                <small>Ngày phép đã nghỉ</small>
+
+            </div>
+
+            <div class="leave-balance-card green">
+
+                <span>Phép còn lại</span>
+
+                <strong>--</strong>
+
+                <small>Ngày phép có thể sử dụng</small>
+
+            </div>
+
+        </div>
+
+        <div class="request-form-notice">
+
+            <i data-lucide="info"></i>
+
+            <p>
+                Chưa thiết lập chính sách ngày phép.
+                Số dư phép sẽ được cập nhật khi kết nối dữ liệu.
+            </p>
+
+        </div>
+
+        <h3 class="leave-history-title">
+            Lịch sử sử dụng ngày phép
+        </h3>
+
+        <div class="request-table-wrapper">
+
+            <table class="request-table">
+
+                <thead>
+
+                    <tr>
+                        <th>THỜI GIAN</th>
+                        <th>NỘI DUNG</th>
+                        <th>SỐ NGÀY</th>
+                        <th>TRẠNG THÁI</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+
+                        <td colspan="4">
+
+                            <div class="request-empty-state">
+
+                                <div class="request-empty-icon">
+                                    <i data-lucide="history"></i>
+                                </div>
+
+                                <h3>Chưa có lịch sử sử dụng phép</h3>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block modals %}
+
+<!-- ================= POPUP GỬI ĐƠN ================= -->
+
+<div class="request-modal-overlay"
+     id="requestModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="requestModalTitle"
+     hidden>
+
+    <div class="request-modal">
+
+        <div class="request-modal-header">
+
+            <div>
+
+                <div class="request-modal-eyebrow">
+                    QUẢN LÝ ĐƠN TỪ
+                </div>
+
+                <h2 id="requestModalTitle">
+                    Gửi đơn mới
+                </h2>
+
+                <p>
+                    Tạo đơn và gửi đến người có thẩm quyền xét duyệt.
+                </p>
+
+            </div>
+
+            <button type="button"
+                    class="request-modal-close"
+                    data-close-modal="requestModal"
+                    aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+
+        <!-- BODY -->
+
+        <div class="request-modal-body">
+
+            <form id="requestForm">
+
+                <!-- NGƯỜI GỬI -->
+
+                <div class="request-sender">
+
+                    <div class="request-sender-avatar">
+                        <i data-lucide="user-round"></i>
+                    </div>
+
+                    <div>
+
+                        <strong>{{ display_name }}</strong>
+
+                        <p>Người gửi đơn</p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="request-form-grid">
+
+                    <!-- LOẠI ĐƠN -->
+
+                    <div class="request-form-group full-width">
+
+                        <label for="requestType">
+                            Loại đơn <span class="required">*</span>
+                        </label>
+
+                        <select id="requestType"
+                                name="request_type"
+                                required>
+
+                            <option value="">Chọn loại đơn</option>
+                            <option value="leave">Nghỉ phép</option>
+                            <option value="unpaid">Nghỉ không lương</option>
+                            <option value="business">Công tác</option>
+                            <option value="attendance">Bổ sung chấm công</option>
+                            <option value="late">Đi muộn / Về sớm</option>
+                            <option value="remote">Làm việc từ xa</option>
+                            <option value="overtime">Tăng ca</option>
+                            <option value="shift">Đổi ca</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- THỜI GIAN -->
+
+                    <div class="request-form-group">
+
+                        <label for="requestStartDate">
+                            Từ ngày <span class="required">*</span>
+                        </label>
+
+                        <input type="date"
+                               id="requestStartDate"
+                               name="start_date"
+                               value="{{ today|date:'Y-m-d' }}"
+                               required>
+
+                    </div>
+
+                    <div class="request-form-group">
+
+                        <label for="requestEndDate">
+                            Đến ngày <span class="required">*</span>
+                        </label>
+
+                        <input type="date"
+                               id="requestEndDate"
+                               name="end_date"
+                               value="{{ today|date:'Y-m-d' }}"
+                               required>
+
+                    </div>
+
+
+                    <!-- THỜI GIAN NGHỈ PHÉP -->
+
+                    <div class="request-form-group full-width"
+                         id="requestLeaveGroup"
+                         hidden>
+
+                        <label for="requestLeavePeriod">
+                            Thời gian nghỉ
+                        </label>
+
+                        <select id="requestLeavePeriod"
+                                name="leave_period"
+                                disabled>
+
+                            <option value="full">Cả ngày</option>
+                            <option value="morning">Buổi sáng</option>
+                            <option value="afternoon">Buổi chiều</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- LOẠI ĐIỀU CHỈNH CHẤM CÔNG -->
+
+                    <div class="request-form-group full-width"
+                         id="requestAttendanceGroup"
+                         hidden>
+
+                        <label for="requestAttendanceType">
+                            Nội dung bổ sung
+                        </label>
+
+                        <select id="requestAttendanceType"
+                                name="attendance_type"
+                                disabled>
+
+                            <option value="check-in">Bổ sung giờ vào</option>
+                            <option value="check-out">Bổ sung giờ ra</option>
+                            <option value="both">Bổ sung cả giờ vào và ra</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- ĐI MUỘN / VỀ SỚM -->
+
+                    <div class="request-form-group full-width"
+                         id="requestLateGroup"
+                         hidden>
+
+                        <label for="requestLateType">
+                            Hình thức
+                        </label>
+
+                        <select id="requestLateType"
+                                name="late_type"
+                                disabled>
+
+                            <option value="late">Đi muộn</option>
+                            <option value="early">Về sớm</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- GIỜ BẮT ĐẦU -->
+
+                    <div class="request-form-group"
+                         id="requestStartTimeGroup"
+                         hidden>
+
+                        <label for="requestStartTime"
+                               id="requestStartTimeLabel">
+                            Giờ bắt đầu
+                        </label>
+
+                        <input type="time"
+                               id="requestStartTime"
+                               name="start_time"
+                               disabled>
+
+                    </div>
+
+
+                    <!-- GIỜ KẾT THÚC -->
+
+                    <div class="request-form-group"
+                         id="requestEndTimeGroup"
+                         hidden>
+
+                        <label for="requestEndTime"
+                               id="requestEndTimeLabel">
+                            Giờ kết thúc
+                        </label>
+
+                        <input type="time"
+                               id="requestEndTime"
+                               name="end_time"
+                               disabled>
+
+                    </div>
+
+
+                    <!-- ĐỊA ĐIỂM CÔNG TÁC / LÀM VIỆC TỪ XA -->
+
+                    <div class="request-form-group full-width"
+                         id="requestLocationGroup"
+                         hidden>
+
+                        <label for="requestLocation">
+                            Địa điểm làm việc
+                        </label>
+
+                        <input type="text"
+                               id="requestLocation"
+                               name="location"
+                               placeholder="Nhập địa điểm làm việc"
+                               disabled>
+
+                    </div>
+
+
+                    <!-- CA HIỆN TẠI -->
+
+                    <div class="request-form-group"
+                         id="requestCurrentShiftGroup"
+                         hidden>
+
+                        <label for="requestCurrentShift">
+                            Ca hiện tại
+                        </label>
+
+                        <select id="requestCurrentShift"
+                                name="current_shift"
+                                disabled>
+
+                            <option value="">Chọn ca hiện tại</option>
+                            <option value="administrative">Hành chính</option>
+                            <option value="morning">Ca sáng</option>
+                            <option value="afternoon">Ca chiều</option>
+                            <option value="night">Ca đêm</option>
+                            <option value="split">Ca gãy</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- CA MUỐN ĐỔI -->
+
+                    <div class="request-form-group"
+                         id="requestNewShiftGroup"
+                         hidden>
+
+                        <label for="requestNewShift">
+                            Ca muốn đổi
+                        </label>
+
+                        <select id="requestNewShift"
+                                name="new_shift"
+                                disabled>
+
+                            <option value="">Chọn ca muốn đổi</option>
+                            <option value="administrative">Hành chính</option>
+                            <option value="morning">Ca sáng</option>
+                            <option value="afternoon">Ca chiều</option>
+                            <option value="night">Ca đêm</option>
+                            <option value="split">Ca gãy</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- LÝ DO -->
+
+                    <div class="request-form-group full-width">
+
+                        <label for="requestReason">
+                            Lý do <span class="required">*</span>
+                        </label>
+
+                        <textarea id="requestReason"
+                                  name="reason"
+                                  rows="4"
+                                  maxlength="2000"
+                                  placeholder="Nhập lý do gửi đơn..."
+                                  required></textarea>
+
+                    </div>
+
+
+                    <!-- FILE ĐÍNH KÈM -->
+
+                    <div class="request-form-group full-width">
+
+                        <label>File đính kèm</label>
+
+                        <label class="request-upload-area"
+                               for="requestAttachment">
+
+                            <i data-lucide="cloud-upload"></i>
+
+                            <strong>Chọn file đính kèm</strong>
+
+                            <span>
+                                Hình ảnh hoặc tài liệu minh chứng
+                            </span>
+
+                            <input type="file"
+                                   id="requestAttachment"
+                                   name="attachment"
+                                   accept="image/*,.pdf,.doc,.docx,.xlsx"
+                                   hidden>
+
+                        </label>
+
+                        <span id="requestFileName"></span>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- FOOTER -->
+
+        <div class="request-modal-footer">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    data-close-modal="requestModal">
+
+                <i data-lucide="x"></i>
+                Đóng
+
+            </button>
+
+            <button type="submit"
+                    form="requestForm"
+                    class="btn btn-primary"
+                    id="submitRequestButton"
+                    disabled>
+
+                <i data-lucide="send"></i>
+                Gửi đơn
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= POPUP THÊM NGÀY NGHỈ ================= -->
+
+<div class="request-modal-overlay"
+     id="holidayModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="holidayModalTitle"
+     hidden>
+
+    <div class="request-modal">
+
+        <div class="request-modal-header">
+
+            <div>
+
+                <div class="request-modal-eyebrow">
+                    LỊCH NGHỈ CÔNG TY
+                </div>
+
+                <h2 id="holidayModalTitle">
+                    Thêm ngày nghỉ
+                </h2>
+
+                <p>Thiết lập ngày nghỉ trong công ty.</p>
+
+            </div>
+
+            <button type="button"
+                    class="request-modal-close"
+                    data-close-modal="holidayModal"
+                    aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <div class="request-modal-body">
+
+            <form id="holidayForm">
+
+                <div class="request-form-grid">
+
+                    <div class="request-form-group full-width">
+
+                        <label for="holidayName">
+                            Tên ngày nghỉ *
+                        </label>
+
+                        <input type="text"
+                               id="holidayName"
+                               placeholder="Nhập tên ngày nghỉ"
+                               required>
+
+                    </div>
+
+                    <div class="request-form-group">
+
+                        <label for="holidayStartDate">
+                            Từ ngày
+                        </label>
+
+                        <input type="date"
+                               id="holidayStartDate"
+                               required>
+
+                    </div>
+
+                    <div class="request-form-group">
+
+                        <label for="holidayEndDate">
+                            Đến ngày
+                        </label>
+
+                        <input type="date"
+                               id="holidayEndDate"
+                               required>
+
+                    </div>
+
+                    <div class="request-form-group full-width">
+
+                        <label for="holidayType">
+                            Loại ngày nghỉ
+                        </label>
+
+                        <select id="holidayType">
+
+                            <option value="public">Nghỉ lễ</option>
+                            <option value="company">Nghỉ công ty</option>
+                            <option value="compensatory">Nghỉ bù</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="request-form-group full-width">
+
+                        <label for="holidayNote">
+                            Ghi chú
+                        </label>
+
+                        <textarea id="holidayNote"
+                                  rows="3"
+                                  placeholder="Nhập ghi chú..."></textarea>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <div class="request-modal-footer">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    data-close-modal="holidayModal">
+
+                Đóng
+
+            </button>
+
+            <button type="submit"
+                    form="holidayForm"
+                    class="btn btn-primary"
+                    disabled>
+
+                <i data-lucide="save"></i>
+                Lưu ngày nghỉ
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= POPUP THIẾT LẬP NGÀY PHÉP ================= -->
+
+<div class="request-modal-overlay"
+     id="leavePolicyModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="leavePolicyTitle"
+     hidden>
+
+    <div class="request-modal">
+
+        <div class="request-modal-header">
+
+            <div>
+
+                <div class="request-modal-eyebrow">
+                    CHÍNH SÁCH NGÀY PHÉP
+                </div>
+
+                <h2 id="leavePolicyTitle">
+                    Thiết lập ngày phép
+                </h2>
+
+                <p>Quản lý chính sách nghỉ phép của nhân viên.</p>
+
+            </div>
+
+            <button type="button"
+                    class="request-modal-close"
+                    data-close-modal="leavePolicyModal"
+                    aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <div class="request-modal-body">
+
+            <form id="leavePolicyForm">
+
+                <div class="request-form-grid">
+
+                    <div class="request-form-group">
+
+                        <label for="annualLeaveDays">
+                            Số ngày phép năm
+                        </label>
+
+                        <input type="number"
+                               id="annualLeaveDays"
+                               min="0"
+                               step="0.5"
+                               placeholder="Nhập số ngày phép">
+
+                    </div>
+
+                    <div class="request-form-group">
+
+                        <label for="carryOverDays">
+                            Số ngày được chuyển sang năm sau
+                        </label>
+
+                        <input type="number"
+                               id="carryOverDays"
+                               min="0"
+                               step="0.5"
+                               placeholder="Nhập số ngày">
+
+                    </div>
+
+                    <div class="request-form-group full-width">
+
+                        <label for="leavePolicyNote">
+                            Ghi chú chính sách
+                        </label>
+
+                        <textarea id="leavePolicyNote"
+                                  rows="4"
+                                  placeholder="Nhập nội dung chính sách..."></textarea>
+
+                    </div>
+
+                </div>
+
+                <div class="request-form-notice">
+
+                    <i data-lucide="info"></i>
+
+                    <p>
+                        Chính sách ngày phép cần phù hợp với
+                        quy định pháp luật và quy định của công ty.
+                    </p>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <div class="request-modal-footer">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    data-close-modal="leavePolicyModal">
+
+                Đóng
+
+            </button>
+
+            <button type="submit"
+                    form="leavePolicyForm"
+                    class="btn btn-primary"
+                    disabled>
+
+                <i data-lucide="save"></i>
+                Lưu chính sách
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= POPUP CHI TIẾT ĐƠN ================= -->
+
+<div class="request-modal-overlay"
+     id="requestDetailModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="requestDetailTitle"
+     hidden>
+
+    <div class="request-modal">
+
+        <div class="request-modal-header">
+
+            <div>
+
+                <div class="request-modal-eyebrow">
+                    THÔNG TIN ĐƠN TỪ
+                </div>
+
+                <h2 id="requestDetailTitle">
+                    Chi tiết đơn từ
+                </h2>
+
+                <p>Thông tin và lịch sử xét duyệt đơn.</p>
+
+            </div>
+
+            <button type="button"
+                    class="request-modal-close"
+                    data-close-modal="requestDetailModal"
+                    aria-label="Đóng">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <div class="request-modal-body">
+
+            <div id="requestDetailContent">
+
+                <div class="request-empty-state">
+
+                    <div class="request-empty-icon">
+                        <i data-lucide="file-text"></i>
+                    </div>
+
+                    <h3>Chưa có dữ liệu đơn từ</h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="request-modal-footer">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    data-close-modal="requestDetailModal">
+
+                Đóng
+
+            </button>
+
+            <button type="button"
+                    class="btn request-danger-button"
+                    id="rejectRequestButton"
+                    disabled>
+
+                <i data-lucide="x"></i>
+                Từ chối
+
+            </button>
+
+            <button type="button"
+                    class="btn btn-primary"
+                    id="approveRequestButton"
+                    disabled>
+
+                <i data-lucide="check"></i>
+                Phê duyệt
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script src="{% static 'dashboard/js/requests.js' %}"></script>
+
+{% endblock %}

@@ -93,6 +93,10 @@ class Employee(models.Model):
         auto_now=True,
         verbose_name='Ngày cập nhật'
     )
+    remote_work = models.BooleanField(
+        default=False,
+        verbose_name='Cho phép làm việc từ xa'
+    )
 
     def __str__(self):
         return f'{self.employee_code} - {self.full_name}'
