@@ -19,11 +19,12 @@ from django.contrib import messages
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 import logging
+from django.contrib.auth import authenticate, login, logout
 
 logger = logging.getLogger(__name__)
 def login_view(request):
-    if request.user.is_authenticated:
-        return redirect('dashboard_home')
+    if request.method == 'GET' and request.user.is_authenticated:
+        logout(request)
 
     error = ''
 
