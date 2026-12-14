@@ -141,6 +141,13 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
+# ================= PASSWORD HASHERS =================
+
+PASSWORD_HASHERS = [
+    "dashboard.hashers.WorkerArgon2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher",
+]
 
 
 # Internationalization
