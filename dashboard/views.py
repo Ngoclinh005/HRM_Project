@@ -4,13 +4,9 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from .models import Employee
 from django.http import HttpResponse
-from openpyxl import Workbook
-from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
-from openpyxl.worksheet.datavalidation import DataValidation
 import csv
 from io import BytesIO, StringIO
 from datetime import datetime, date
-import openpyxl
 from django.db.models import Q, Count
 from django.core.paginator import Paginator
 from django.db import transaction, IntegrityError
@@ -367,29 +363,31 @@ def employees_view(request):
             )
 
 
-    # ================= THỐNG KÊ NHÂN VIÊN =================
+        # ================= THỐNG KÊ NHÂN VIÊN =================
 
-    total_employees = Employee.objects.count()
+    status_counts = {
+        item['status']: item['total']
+        for item in Employee.objects
+        .values('status')
+        .annotate(total=Count('id'))
+        .order_by()
+    }
 
-    active_employees = Employee.objects.filter(
-        status='active'
-    ).count()
+    total_employees = sum(status_counts.values())
 
-    probation_employees = Employee.objects.filter(
-        status='probation'
-    ).count()
+    active_employees = status_counts.get('active', 0)
 
-    resigned_employees = Employee.objects.filter(
-        status='resigned'
-    ).count()
+    probation_employees = status_counts.get('probation', 0)
 
-        # ================= THỐNG KÊ BỘ LỌC TRẠNG THÁI =================
+    resigned_employees = status_counts.get('resigned', 0)
+
+    # ================= THỐNG KÊ BỘ LỌC TRẠNG THÁI =================
 
     status_options = [
         {
             'value': value,
             'label': label,
-            'count': Employee.objects.filter(status=value).count()
+            'count': status_counts.get(value, 0)
         }
         for value, label in Employee.STATUS_CHOICES
     ]
@@ -534,9 +532,9 @@ def employees_view(request):
 
     # ================= PHÂN TRANG =================
 
-    filtered_count = all_employees.count()
-
     paginator = Paginator(all_employees, 25)
+
+    filtered_count = paginator.count
 
     page_number = request.GET.get('page')
 
@@ -617,6 +615,7 @@ def employees_view(request):
 
 @login_required(login_url='login')
 def import_employees(request):
+    import openpyxl
     if request.method != 'POST':
         return redirect('employees')
 
@@ -936,6 +935,8 @@ def import_employees(request):
 
 @login_required(login_url='login')
 def export_employees_excel(request):
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
     employees = Employee.objects.all().order_by('employee_code')
 
     workbook = Workbook()
@@ -1028,6 +1029,9 @@ def logout_view(request):
 
 @login_required(login_url='login')
 def download_employee_template(request):
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+    from openpyxl.worksheet.datavalidation import DataValidation
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = 'Danh sách nhân viên'
